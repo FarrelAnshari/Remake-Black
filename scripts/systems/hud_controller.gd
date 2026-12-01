@@ -5,7 +5,9 @@ extends CanvasLayer
 ## reload progress bar, and compact controls hint.
 
 @export var weapon_controller_path: NodePath
+@export var weapon_arsenal_path: NodePath
 @export var weapon_name_label_path: NodePath
+@export var weapon_info_label_path: NodePath
 @export var ammo_label_path: NodePath
 @export var reload_bar_path: NodePath
 @export var reload_label_path: NodePath
@@ -17,7 +19,9 @@ extends CanvasLayer
 @export var bloom_decay_speed: float = 28.0
 
 var _weapon: WeaponController = null
+var _arsenal: WeaponArsenal = null
 var _weapon_name_label: Label = null
+var _weapon_info_label: Label = null
 var _ammo_label: Label = null
 var _reload_bar: ProgressBar = null
 var _reload_label: Label = null
@@ -56,13 +60,42 @@ func _process(delta: float) -> void:
 func _on_ammo_changed(current_ammo: int, max_ammo: int) -> void:
 	if is_instance_valid(_ammo_label):
 		_ammo_label.text = "%02d / %02d" % [current_ammo, max_ammo]
-		if current_ammo <= 5:
+		var low_threshold: int = maxi(int(ceil(float(max_ammo) * 0.25)), 1)
+		if current_ammo <= low_threshold:
 			_ammo_label.modulate = Color(1.0, 0.38, 0.32, 1.0)
 		else:
 			_ammo_label.modulate = Color(0.95, 0.96, 0.98, 1.0)
 
-	if is_instance_valid(_weapon_name_label) and is_instance_valid(_weapon) and _weapon.weapon_data != null:
+	_refresh_weapon_header()
+
+
+func _refresh_weapon_header() -> void:
+	if not is_instance_valid(_weapon) or _weapon.weapon_data == null:
+		return
+
+	if is_instance_valid(_weapon_name_label):
 		_weapon_name_label.text = _weapon.weapon_data.weapon_name
+
+	if is_instance_valid(_weapon_info_label):
+		var slot_prefix: String = ""
+		if is_instance_valid(_arsenal) and not _arsenal.weapons.is_empty():
+			slot_prefix = "[%d/%d] " % [_arsenal.current_slot + 1, _arsenal.weapons.size()]
+		var cat: String = _weapon.weapon_data.weapon_category.to_upper()
+		var mode_str: String = _weapon.get_fire_mode_label()
+		_weapon_info_label.text = "%s%s | %s" % [slot_prefix, cat, mode_str]
+
+
+func _on_weapon_equipped(_data: WeaponData) -> void:
+	_on_reloading_finished()
+	_refresh_weapon_header()
+
+
+func _on_fire_mode_changed(_mode_label: String) -> void:
+	_refresh_weapon_header()
+
+
+func _on_arsenal_changed(_slot_index: int, _total_slots: int, _data: WeaponData) -> void:
+	_refresh_weapon_header()
 
 
 func _on_reloading_started(duration: float) -> void:
@@ -112,10 +145,20 @@ func _resolve_nodes() -> void:
 		if w_node is WeaponController:
 			_weapon = w_node as WeaponController
 
+	if not weapon_arsenal_path.is_empty():
+		var a_node: Node = get_node_or_null(weapon_arsenal_path)
+		if a_node is WeaponArsenal:
+			_arsenal = a_node as WeaponArsenal
+
 	if not weapon_name_label_path.is_empty():
 		var wn: Node = get_node_or_null(weapon_name_label_path)
 		if wn is Label:
 			_weapon_name_label = wn as Label
+
+	if not weapon_info_label_path.is_empty():
+		var wi: Node = get_node_or_null(weapon_info_label_path)
+		if wi is Label:
+			_weapon_info_label = wi as Label
 
 	if not ammo_label_path.is_empty():
 		var al: Node = get_node_or_null(ammo_label_path)
@@ -154,6 +197,13 @@ func _connect_weapon() -> void:
 		_weapon.reloading_finished.connect(_on_reloading_finished)
 	if not _weapon.weapon_fired.is_connected(_on_weapon_fired):
 		_weapon.weapon_fired.connect(_on_weapon_fired)
+	if not _weapon.weapon_equipped.is_connected(_on_weapon_equipped):
+		_weapon.weapon_equipped.connect(_on_weapon_equipped)
+	if not _weapon.fire_mode_changed.is_connected(_on_fire_mode_changed):
+		_weapon.fire_mode_changed.connect(_on_fire_mode_changed)
+
+	if is_instance_valid(_arsenal) and not _arsenal.arsenal_changed.is_connected(_on_arsenal_changed):
+		_arsenal.arsenal_changed.connect(_on_arsenal_changed)
 
 	if _weapon.weapon_data != null:
 		_on_ammo_changed(_weapon.current_ammo, _weapon.weapon_data.magazine_size)

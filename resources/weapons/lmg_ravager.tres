@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "MK-240 Ravager"
+damage = 34.0
+fire_rate = 11.0
+magazine_size = 100
+reload_time = 3.2
+recoil_vertical = 1.75
+recoil_horizontal = 0.85
+camera_kick = 0.16
+spread_hip = 3.8
+spread_ads = 1.05
+tracer_speed = 260.0
+hit_impulse = 9.5
+automatic = true
+weapon_category = "HEAVY LMG"
+pellets_per_shot = 1
+burst_count = 3
+supports_fire_mode_toggle = false
+ads_fov = 58.0
+explosive_impact = false
+visual_style = &"lmg"
+accent_color = Color(0.24, 0.28, 0.2, 1)
+tracer_color = Color(1, 0.78, 0.3, 1)

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "BR-12 Trench"
+damage = 19.0
+fire_rate = 1.35
+magazine_size = 8
+reload_time = 2.2
+recoil_vertical = 4.2
+recoil_horizontal = 0.9
+camera_kick = 0.32
+spread_hip = 6.5
+spread_ads = 4.2
+tracer_speed = 200.0
+hit_impulse = 6.5
+automatic = false
+weapon_category = "COMBAT SHOTGUN"
+pellets_per_shot = 8
+burst_count = 1
+supports_fire_mode_toggle = false
+ads_fov = 64.0
+explosive_impact = false
+visual_style = &"shotgun"
+accent_color = Color(0.32, 0.22, 0.16, 1)
+tracer_color = Color(1, 0.65, 0.25, 1)

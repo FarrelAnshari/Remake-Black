@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "GL-40 Hammer"
+damage = 45.0
+fire_rate = 0.85
+magazine_size = 4
+reload_time = 2.6
+recoil_vertical = 4.8
+recoil_horizontal = 0.5
+camera_kick = 0.35
+spread_hip = 1.8
+spread_ads = 0.5
+tracer_speed = 120.0
+hit_impulse = 18.0
+automatic = false
+weapon_category = "GRENADE LAUNCHER"
+pellets_per_shot = 1
+burst_count = 1
+supports_fire_mode_toggle = false
+ads_fov = 62.0
+explosive_impact = true
+explosion_radius = 7.0
+explosion_damage = 135.0
+explosion_impulse = 16.0
+visual_style = &"launcher"
+accent_color = Color(0.28, 0.33, 0.22, 1)
+tracer_color = Color(1, 0.42, 0.15, 1)

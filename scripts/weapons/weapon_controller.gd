@@ -9,6 +9,10 @@ signal reloading_started(duration: float)
 signal reloading_finished()
 signal weapon_fired(weapon_data: WeaponData)
 signal recoil_requested(pitch_deg: float, yaw_deg: float, kick_amount: float)
+signal weapon_equipped(weapon_data: WeaponData)
+signal fire_mode_changed(mode_label: String)
+
+enum FireMode { AUTO, BURST, SEMI }
 
 @export var weapon_data: WeaponData
 @export var camera_path: NodePath
@@ -31,8 +35,10 @@ var current_ammo: int = 0
 var is_reloading: bool = false
 var is_aiming: bool = false
 var is_trigger_held: bool = false
+var active_fire_mode: FireMode = FireMode.AUTO
 
 var _cooldown_remaining: float = 0.0
+var _burst_remaining: int = 0
 var _reload_token: int = 0
 var _flash_token: int = 0
 var _rng := RandomNumberGenerator.new()
@@ -59,11 +65,14 @@ func _ready() -> void:
 	_collect_owner_rids()
 
 	current_ammo = maxi(weapon_data.magazine_size, 0)
+	active_fire_mode = FireMode.AUTO if weapon_data.automatic else FireMode.SEMI
 	if is_instance_valid(_muzzle_flash_light):
 		_muzzle_flash_light.visible = false
 	if is_instance_valid(_viewmodel_root):
 		_viewmodel_root.position = hip_position
 
+	weapon_equipped.emit.call_deferred(weapon_data)
+	fire_mode_changed.emit.call_deferred(get_fire_mode_label())
 	ammo_changed.emit.call_deferred(current_ammo, weapon_data.magazine_size)
 
 
@@ -71,16 +80,81 @@ func _process(delta: float) -> void:
 	if _cooldown_remaining > 0.0:
 		_cooldown_remaining = maxf(_cooldown_remaining - delta, 0.0)
 
-	if is_trigger_held and weapon_data != null and weapon_data.automatic:
-		try_fire()
+	if weapon_data != null:
+		if is_trigger_held and active_fire_mode == FireMode.AUTO:
+			try_fire()
+		elif _burst_remaining > 0:
+			if is_reloading or current_ammo <= 0:
+				_burst_remaining = 0
+			else:
+				try_fire()
 
 	_update_viewmodel(delta)
+
+
+func equip_weapon(new_data: WeaponData, saved_ammo: int = -1) -> void:
+	if new_data == null:
+		return
+
+	if is_reloading:
+		cancel_reload()
+
+	weapon_data = new_data
+	active_fire_mode = FireMode.AUTO if weapon_data.automatic else FireMode.SEMI
+	_cooldown_remaining = 0.0
+	_burst_remaining = 0
+	is_trigger_held = false
+
+	if saved_ammo >= 0:
+		current_ammo = clampi(saved_ammo, 0, weapon_data.magazine_size)
+	else:
+		current_ammo = maxi(weapon_data.magazine_size, 0)
+
+	weapon_equipped.emit(weapon_data)
+	fire_mode_changed.emit(get_fire_mode_label())
+	ammo_changed.emit(current_ammo, weapon_data.magazine_size)
+
+
+func cycle_fire_mode() -> String:
+	if weapon_data == null:
+		return "SEMI"
+	if not weapon_data.supports_fire_mode_toggle:
+		var static_label: String = get_fire_mode_label()
+		fire_mode_changed.emit(static_label)
+		return static_label
+
+	match active_fire_mode:
+		FireMode.AUTO:
+			active_fire_mode = FireMode.BURST
+		FireMode.BURST:
+			active_fire_mode = FireMode.SEMI
+		FireMode.SEMI:
+			active_fire_mode = FireMode.AUTO
+
+	_burst_remaining = 0
+	var label: String = get_fire_mode_label()
+	fire_mode_changed.emit(label)
+	return label
+
+
+func get_fire_mode_label() -> String:
+	match active_fire_mode:
+		FireMode.AUTO:
+			return "AUTO"
+		FireMode.BURST:
+			var count: int = weapon_data.burst_count if weapon_data != null else 3
+			return "%d-BURST" % maxi(count, 1)
+		FireMode.SEMI:
+			return "SEMI"
+	return "AUTO"
 
 
 func set_trigger_held(held: bool) -> void:
 	var was_held: bool = is_trigger_held
 	is_trigger_held = held
 	if held and not was_held:
+		if active_fire_mode == FireMode.BURST and weapon_data != null and _burst_remaining <= 0:
+			_burst_remaining = maxi(weapon_data.burst_count, 1)
 		try_fire()
 
 
@@ -149,6 +223,8 @@ func cancel_reload() -> void:
 
 func _execute_shot() -> void:
 	current_ammo = maxi(current_ammo - 1, 0)
+	if _burst_remaining > 0:
+		_burst_remaining -= 1
 	_cooldown_remaining = weapon_data.get_fire_interval()
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size)
 
@@ -158,32 +234,41 @@ func _execute_shot() -> void:
 		ray_origin = _camera.global_position
 		ray_basis = _camera.global_transform.basis
 
-	var spread_deg: float = weapon_data.spread_ads if is_aiming else weapon_data.spread_hip
-	var shoot_dir: Vector3 = _apply_spread(-ray_basis.z, ray_basis, spread_deg)
-	var ray_end: Vector3 = ray_origin + shoot_dir * max_range
-
-	var hit_pos: Vector3 = ray_end
-	var world: World3D = get_world_3d()
-	if world != null and world.direct_space_state != null:
-		var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, hit_collision_mask)
-		query.exclude = _exclude_rids
-		query.collide_with_areas = false
-		query.collide_with_bodies = true
-
-		var result: Dictionary = world.direct_space_state.intersect_ray(query)
-		if not result.is_empty():
-			var hit_point_variant: Variant = result.get("position", ray_end)
-			if hit_point_variant is Vector3:
-				hit_pos = hit_point_variant
-			var collider_variant: Variant = result.get("collider", null)
-			if collider_variant is Object:
-				_handle_hit(collider_variant as Object, hit_pos, shoot_dir)
-
-	var muzzle_pos: Vector3 = ray_origin + shoot_dir * 0.45
+	var muzzle_pos: Vector3 = ray_origin + (-ray_basis.z) * 0.45
 	if is_instance_valid(_muzzle_point):
 		muzzle_pos = _muzzle_point.global_position
 
-	_spawn_tracer(muzzle_pos, hit_pos)
+	var spread_deg: float = weapon_data.spread_ads if is_aiming else weapon_data.spread_hip
+	var pellet_count: int = maxi(weapon_data.pellets_per_shot, 1)
+	var world: World3D = get_world_3d()
+
+	for pellet_idx: int in range(pellet_count):
+		var shoot_dir: Vector3 = _apply_spread(-ray_basis.z, ray_basis, spread_deg)
+		var ray_end: Vector3 = ray_origin + shoot_dir * max_range
+		var hit_pos: Vector3 = ray_end
+		var did_hit: bool = false
+
+		if world != null and world.direct_space_state != null:
+			var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, hit_collision_mask)
+			query.exclude = _exclude_rids
+			query.collide_with_areas = false
+			query.collide_with_bodies = true
+
+			var result: Dictionary = world.direct_space_state.intersect_ray(query)
+			if not result.is_empty():
+				did_hit = true
+				var hit_point_variant: Variant = result.get("position", ray_end)
+				if hit_point_variant is Vector3:
+					hit_pos = hit_point_variant
+				var collider_variant: Variant = result.get("collider", null)
+				if collider_variant is Object:
+					_handle_hit(collider_variant as Object, hit_pos, shoot_dir)
+
+		_spawn_tracer(muzzle_pos, hit_pos)
+
+		if weapon_data.explosive_impact and did_hit:
+			_trigger_explosive_impact(hit_pos)
+
 	_trigger_muzzle_flash()
 	_apply_recoil()
 
@@ -194,7 +279,22 @@ func _execute_shot() -> void:
 	weapon_fired.emit(weapon_data)
 
 	if current_ammo <= 0:
+		_burst_remaining = 0
 		start_reload()
+
+
+func _trigger_explosive_impact(origin: Vector3) -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null or weapon_data == null:
+		return
+	var exp_node: Node = tree.get_first_node_in_group("explosion_system")
+	if exp_node is ExplosionSystem:
+		(exp_node as ExplosionSystem).trigger_explosion(
+			origin,
+			weapon_data.explosion_radius,
+			weapon_data.explosion_damage,
+			weapon_data.explosion_impulse
+		)
 
 
 func _handle_hit(collider: Object, hit_pos: Vector3, shoot_dir: Vector3) -> void:
@@ -247,7 +347,8 @@ func _spawn_tracer(start_pos: Vector3, end_pos: Vector3) -> void:
 	if parent_node == null:
 		parent_node = tree.root
 	var speed: float = weapon_data.tracer_speed if weapon_data != null else 220.0
-	TracerEffect.spawn(parent_node, start_pos, end_pos, speed, tracer_scene)
+	var color: Color = weapon_data.tracer_color if weapon_data != null else Color(-1.0, -1.0, -1.0, -1.0)
+	TracerEffect.spawn(parent_node, start_pos, end_pos, speed, tracer_scene, color)
 
 
 func _trigger_muzzle_flash() -> void:

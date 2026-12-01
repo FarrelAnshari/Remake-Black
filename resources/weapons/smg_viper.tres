@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "MP-9 Viper"
+damage = 18.0
+fire_rate = 16.0
+magazine_size = 45
+reload_time = 1.35
+recoil_vertical = 0.85
+recoil_horizontal = 0.65
+camera_kick = 0.08
+spread_hip = 3.2
+spread_ads = 0.85
+tracer_speed = 210.0
+hit_impulse = 4.5
+automatic = true
+weapon_category = "SUBMACHINE GUN"
+pellets_per_shot = 1
+burst_count = 3
+supports_fire_mode_toggle = true
+ads_fov = 60.0
+explosive_impact = false
+visual_style = &"smg"
+accent_color = Color(0.18, 0.22, 0.26, 1)
+tracer_color = Color(1, 0.86, 0.45, 1)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/fps_controller.gd" id="1_fps_controller"]
 [ext_resource type="Script" path="res://scripts/weapons/weapon_controller.gd" id="2_weapon_controller"]
@@ -6,6 +6,13 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/tracer_effect.tscn" id="4_tracer_scene"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/rifle_viewmodel.tscn" id="5_rifle_vm"]
 [ext_resource type="Script" path="res://scripts/systems/hud_controller.gd" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_arsenal.gd" id="7_arsenal"]
+[ext_resource type="Resource" path="res://resources/weapons/pistol_enforcer.tres" id="8_pistol_data"]
+[ext_resource type="Resource" path="res://resources/weapons/smg_viper.tres" id="9_smg_data"]
+[ext_resource type="Resource" path="res://resources/weapons/shotgun_breacher.tres" id="10_shotgun_data"]
+[ext_resource type="Resource" path="res://resources/weapons/lmg_ravager.tres" id="11_lmg_data"]
+[ext_resource type="Resource" path="res://resources/weapons/marksman_ironclad.tres" id="12_marksman_data"]
+[ext_resource type="Resource" path="res://resources/weapons/launcher_hammer.tres" id="13_launcher_data"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.38
@@ -49,10 +56,17 @@ max_distance = 35.0
 [node name="ReloadAudio" type="AudioStreamPlayer3D" parent="Head/Camera3D/WeaponController"]
 max_distance = 15.0
 
+[node name="WeaponArsenal" type="Node" parent="."]
+script = ExtResource("7_arsenal")
+weapon_controller_path = NodePath("../Head/Camera3D/WeaponController")
+weapons = Array[Resource("res://scripts/weapons/weapon_data.gd")]([ExtResource("3_rifle_data"), ExtResource("8_pistol_data"), ExtResource("9_smg_data"), ExtResource("10_shotgun_data"), ExtResource("11_lmg_data"), ExtResource("12_marksman_data"), ExtResource("13_launcher_data")])
+
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")
 weapon_controller_path = NodePath("../Head/Camera3D/WeaponController")
+weapon_arsenal_path = NodePath("../WeaponArsenal")
 weapon_name_label_path = NodePath("AmmoPanel/VBox/WeaponNameLabel")
+weapon_info_label_path = NodePath("AmmoPanel/VBox/WeaponInfoLabel")
 ammo_label_path = NodePath("AmmoPanel/VBox/AmmoLabel")
 reload_bar_path = NodePath("ReloadBox/ReloadBar")
 reload_label_path = NodePath("ReloadBox/ReloadLabel")
@@ -111,8 +125,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -94.0
+offset_left = -280.0
+offset_top = -114.0
 offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 0
@@ -122,6 +136,13 @@ mouse_filter = 2
 [node name="VBox" type="VBoxContainer" parent="HUD/AmmoPanel"]
 layout_mode = 2
 mouse_filter = 2
+
+[node name="WeaponInfoLabel" type="Label" parent="HUD/AmmoPanel/VBox"]
+modulate = Color(0.82, 0.86, 0.92, 0.9)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "[1/7] ASSAULT RIFLE | AUTO"
+horizontal_alignment = 2
 
 [node name="WeaponNameLabel" type="Label" parent="HUD/AmmoPanel/VBox"]
 layout_mode = 2
@@ -162,7 +183,8 @@ show_percentage = false
 [node name="ControlsHint" type="Label" parent="HUD"]
 offset_left = 18.0
 offset_top = 16.0
-offset_right = 460.0
-offset_bottom = 66.0
-text = "WASD: Gerak | Shift: Sprint | Space: Lompat
-LMB: Tembak | RMB: ADS | R: Reload | Esc: Lepas Kursor"
+offset_right = 560.0
+offset_bottom = 86.0
+text = "WASD: Gerak | Shift: Sprint | Space: Lompat | Esc: Lepas Kursor
+LMB: Tembak | RMB: ADS | R: Reload
+1-7 / Scroll / Q: Ganti Senjata | B: Mode Tembak"

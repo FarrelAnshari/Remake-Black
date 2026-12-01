@@ -140,7 +140,10 @@ func _update_camera_effects(delta: float) -> void:
 
 	if is_instance_valid(_camera):
 		var aiming: bool = is_instance_valid(_weapon) and _weapon.is_aiming
-		var target_fov: float = ads_fov if aiming else default_fov
+		var weapon_ads_fov: float = ads_fov
+		if aiming and _weapon.weapon_data != null:
+			weapon_ads_fov = _weapon.weapon_data.ads_fov
+		var target_fov: float = weapon_ads_fov if aiming else default_fov
 		_camera.fov = lerpf(_camera.fov, target_fov, clampf(fov_lerp_speed * delta, 0.0, 1.0))
 
 		if _shake_strength > 0.001:
