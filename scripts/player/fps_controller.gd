@@ -1,0 +1,234 @@
+class_name FPSController
+extends CharacterBody3D
+
+## First-person character controller with WASD movement, sprint, jump, mouse look,
+## ADS camera FOV zoom, recoil kick recovery, and radial explosion screen shake.
+
+@export_group("Movement")
+@export var walk_speed: float = 5.8
+@export var sprint_speed: float = 8.8
+@export var jump_velocity: float = 5.2
+@export var ground_acceleration: float = 14.0
+@export var air_acceleration: float = 4.5
+@export var mouse_sensitivity: float = 0.0022
+
+@export_group("Camera & Shake")
+@export var head_path: NodePath
+@export var camera_path: NodePath
+@export var weapon_controller_path: NodePath
+@export var explosion_system_path: NodePath
+@export var default_fov: float = 75.0
+@export var ads_fov: float = 56.0
+@export var fov_lerp_speed: float = 12.0
+@export var max_shake_distance: float = 28.0
+@export var recoil_recovery_speed: float = 10.0
+
+var _head: Node3D = null
+var _camera: Camera3D = null
+var _weapon: WeaponController = null
+var _explosion_system: ExplosionSystem = null
+
+var _pitch_rad: float = 0.0
+var _recoil_pitch_rad: float = 0.0
+var _recoil_yaw_rad: float = 0.0
+var _recoil_kick_z: float = 0.0
+
+var _shake_strength: float = 0.0
+var _shake_decay_rate: float = 1.0
+var _rng := RandomNumberGenerator.new()
+var _gravity: float = 9.8
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
+	_ensure_input_actions()
+	_resolve_nodes()
+
+	if is_instance_valid(_camera):
+		_camera.fov = default_fov
+
+	if is_instance_valid(_weapon):
+		if not _weapon.recoil_requested.is_connected(_on_weapon_recoil):
+			_weapon.recoil_requested.connect(_on_weapon_recoil)
+
+	_connect_explosion_system()
+
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			if DisplayServer.get_name() != "headless":
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			return
+
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var motion: InputEventMouseMotion = event as InputEventMouseMotion
+		rotate_y(-motion.relative.x * mouse_sensitivity)
+		_pitch_rad = clampf(_pitch_rad - motion.relative.y * mouse_sensitivity, deg_to_rad(-85.0), deg_to_rad(85.0))
+
+
+func _process(delta: float) -> void:
+	_handle_weapon_input()
+	_update_camera_effects(delta)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = jump_velocity
+
+	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var move_dir: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+
+	var is_sprinting: bool = Input.is_action_pressed("sprint") and input_dir.y < -0.1
+	var target_speed: float = sprint_speed if is_sprinting else walk_speed
+	var accel: float = ground_acceleration if is_on_floor() else air_acceleration
+
+	if move_dir != Vector3.ZERO:
+		velocity.x = move_toward(velocity.x, move_dir.x * target_speed, accel * delta)
+		velocity.z = move_toward(velocity.z, move_dir.z * target_speed, accel * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, accel * delta)
+		velocity.z = move_toward(velocity.z, 0.0, accel * delta)
+
+	move_and_slide()
+
+
+func apply_screen_shake(intensity: float, duration: float) -> void:
+	if intensity <= 0.0:
+		return
+	_shake_strength = maxf(_shake_strength, intensity)
+	_shake_decay_rate = maxf(_shake_strength / maxf(duration, 0.05), 0.1)
+
+
+func _handle_weapon_input() -> void:
+	if not is_instance_valid(_weapon):
+		return
+
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless":
+		_weapon.set_trigger_held(Input.is_action_pressed("fire"))
+		_weapon.set_aiming(Input.is_action_pressed("ads"))
+		if Input.is_action_just_pressed("reload"):
+			_weapon.start_reload()
+	else:
+		_weapon.set_trigger_held(false)
+		_weapon.set_aiming(false)
+
+
+func _update_camera_effects(delta: float) -> void:
+	_recoil_pitch_rad = lerpf(_recoil_pitch_rad, 0.0, clampf(recoil_recovery_speed * delta, 0.0, 1.0))
+	_recoil_yaw_rad = lerpf(_recoil_yaw_rad, 0.0, clampf(recoil_recovery_speed * delta, 0.0, 1.0))
+	_recoil_kick_z = lerpf(_recoil_kick_z, 0.0, clampf(recoil_recovery_speed * delta, 0.0, 1.0))
+
+	if is_instance_valid(_head):
+		_head.rotation.x = clampf(_pitch_rad + _recoil_pitch_rad, deg_to_rad(-88.0), deg_to_rad(88.0))
+		_head.rotation.y = _recoil_yaw_rad
+
+	if is_instance_valid(_camera):
+		var aiming: bool = is_instance_valid(_weapon) and _weapon.is_aiming
+		var target_fov: float = ads_fov if aiming else default_fov
+		_camera.fov = lerpf(_camera.fov, target_fov, clampf(fov_lerp_speed * delta, 0.0, 1.0))
+
+		if _shake_strength > 0.001:
+			_camera.h_offset = _rng.randf_range(-1.0, 1.0) * _shake_strength
+			_camera.v_offset = _rng.randf_range(-1.0, 1.0) * _shake_strength
+			_camera.rotation.z = _rng.randf_range(-0.04, 0.04) * _shake_strength
+			_camera.position.z = _recoil_kick_z
+			_shake_strength = maxf(_shake_strength - _shake_decay_rate * delta, 0.0)
+		else:
+			_camera.h_offset = 0.0
+			_camera.v_offset = 0.0
+			_camera.rotation.z = 0.0
+			_camera.position.z = _recoil_kick_z
+
+
+func _on_weapon_recoil(pitch_deg: float, yaw_deg: float, kick_amount: float) -> void:
+	_recoil_pitch_rad = minf(_recoil_pitch_rad + deg_to_rad(pitch_deg), deg_to_rad(14.0))
+	_recoil_yaw_rad = clampf(_recoil_yaw_rad + deg_to_rad(yaw_deg), deg_to_rad(-8.0), deg_to_rad(8.0))
+	_recoil_kick_z = minf(_recoil_kick_z + kick_amount * 0.25, 0.08)
+	apply_screen_shake(kick_amount * 0.14, 0.08)
+
+
+func _on_explosion_triggered(origin: Vector3, intensity: float, duration: float) -> void:
+	var dist: float = global_position.distance_to(origin)
+	var falloff: float = 1.0 - clampf(dist / maxf(max_shake_distance, 1.0), 0.0, 1.0)
+	if falloff > 0.02:
+		apply_screen_shake(intensity * falloff, duration)
+
+
+func _resolve_nodes() -> void:
+	if not head_path.is_empty():
+		var h: Node = get_node_or_null(head_path)
+		if h is Node3D:
+			_head = h as Node3D
+
+	if not camera_path.is_empty():
+		var c: Node = get_node_or_null(camera_path)
+		if c is Camera3D:
+			_camera = c as Camera3D
+
+	if not weapon_controller_path.is_empty():
+		var w: Node = get_node_or_null(weapon_controller_path)
+		if w is WeaponController:
+			_weapon = w as WeaponController
+
+
+func _connect_explosion_system() -> void:
+	if not explosion_system_path.is_empty():
+		var node: Node = get_node_or_null(explosion_system_path)
+		if node is ExplosionSystem:
+			_explosion_system = node as ExplosionSystem
+
+	if _explosion_system == null:
+		var tree: SceneTree = get_tree()
+		if tree != null:
+			var fallback: Node = tree.get_first_node_in_group("explosion_system")
+			if fallback is ExplosionSystem:
+				_explosion_system = fallback as ExplosionSystem
+
+	if is_instance_valid(_explosion_system):
+		if not _explosion_system.explosion_triggered.is_connected(_on_explosion_triggered):
+			_explosion_system.explosion_triggered.connect(_on_explosion_triggered)
+
+
+func _ensure_input_actions() -> void:
+	var key_bindings: Dictionary = {
+		"move_forward": KEY_W,
+		"move_back": KEY_S,
+		"move_left": KEY_A,
+		"move_right": KEY_D,
+		"jump": KEY_SPACE,
+		"sprint": KEY_SHIFT,
+		"reload": KEY_R
+	}
+	for action_name: String in key_bindings.keys():
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+			var key_ev := InputEventKey.new()
+			key_ev.physical_keycode = int(key_bindings[action_name]) as Key
+			InputMap.action_add_event(action_name, key_ev)
+
+	var mouse_bindings: Dictionary = {
+		"fire": MOUSE_BUTTON_LEFT,
+		"ads": MOUSE_BUTTON_RIGHT
+	}
+	for action_name: String in mouse_bindings.keys():
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+			var mb_ev := InputEventMouseButton.new()
+			mb_ev.button_index = int(mouse_bindings[action_name]) as MouseButton
+			InputMap.action_add_event(action_name, mb_ev)

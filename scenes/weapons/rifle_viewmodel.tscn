@@ -1,0 +1,280 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_viewmodel_rig.gd" id="1_viewmodel_rig"]
+[ext_resource type="Script" path="res://scripts/weapons/procedural_sway.gd" id="2_procedural_sway"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_audio_manager.gd" id="3_audio_manager"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gunmetal"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+metallic = 0.65
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_receiver"]
+material = SubResource("StandardMaterial3D_gunmetal")
+size = Vector3(0.06, 0.08, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_handguard"]
+albedo_color = Color(0.22, 0.23, 0.25, 1)
+metallic = 0.45
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_handguard"]
+material = SubResource("StandardMaterial3D_handguard")
+size = Vector3(0.052, 0.058, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_barrel"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+metallic = 0.85
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
+material = SubResource("StandardMaterial3D_barrel")
+top_radius = 0.012
+bottom_radius = 0.014
+height = 0.22
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_magazine"]
+material = SubResource("StandardMaterial3D_handguard")
+size = Vector3(0.036, 0.14, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sight"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_rear_sight"]
+material = SubResource("StandardMaterial3D_sight")
+size = Vector3(0.034, 0.024, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_front_post"]
+shading_mode = 0
+albedo_color = Color(0.25, 0.95, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_front_sight"]
+material = SubResource("StandardMaterial3D_front_post")
+size = Vector3(0.008, 0.022, 0.012)
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SwayPivot/AnimPivot:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SwayPivot/AnimPivot:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("SwayPivot/AnimPivot/Magazine:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, -0.09, -0.07)]
+}
+
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "Idle"
+length = 2.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SwayPivot/AnimPivot:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, -0.0025, 0), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SwayPivot/AnimPivot:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.006, 0.004, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_fire_kick"]
+resource_name = "Fire_Kick"
+length = 0.12
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SwayPivot/AnimPivot:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.12),
+"transitions": PackedFloat32Array(0.5, 2, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.008, 0.045), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SwayPivot/AnimPivot:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.12),
+"transitions": PackedFloat32Array(0.5, 2, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.09, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_reload_tilt"]
+resource_name = "Reload_Tilt"
+length = 1.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SwayPivot/AnimPivot:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 1.25, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.03, -0.05, 0.02), Vector3(0.03, -0.05, 0.02), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SwayPivot/AnimPivot:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.25, 1.15, 1.35, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.28, 0.22, -0.35), Vector3(-0.28, 0.22, -0.35), Vector3(0.05, 0, -0.06), Vector3(0, 0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("SwayPivot/AnimPivot/Magazine:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.6, 0.95, 1.25, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.09, -0.07), Vector3(0, -0.09, -0.07), Vector3(0, -0.28, -0.07), Vector3(0, -0.28, -0.07), Vector3(0, -0.09, -0.07), Vector3(0, -0.09, -0.07)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rifle"]
+_data = {
+&"Fire_Kick": SubResource("Animation_fire_kick"),
+&"Idle": SubResource("Animation_idle"),
+&"RESET": SubResource("Animation_reset"),
+&"Reload_Tilt": SubResource("Animation_reload_tilt")
+}
+
+[node name="RifleViewmodel" type="Node3D"]
+script = ExtResource("1_viewmodel_rig")
+audio_manager_path = NodePath("WeaponAudioManager")
+animation_player_path = NodePath("AnimationPlayer")
+
+[node name="SwayPivot" type="Node3D" parent="."]
+script = ExtResource("2_procedural_sway")
+
+[node name="AnimPivot" type="Node3D" parent="SwayPivot"]
+
+[node name="Receiver" type="MeshInstance3D" parent="SwayPivot/AnimPivot"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_receiver")
+
+[node name="Handguard" type="MeshInstance3D" parent="SwayPivot/AnimPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, -0.27)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_handguard")
+
+[node name="Barrel" type="MeshInstance3D" parent="SwayPivot/AnimPivot"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.008, -0.45)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_barrel")
+
+[node name="Magazine" type="MeshInstance3D" parent="SwayPivot/AnimPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, -0.09, -0.07)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_magazine")
+
+[node name="RearSight" type="MeshInstance3D" parent="SwayPivot/AnimPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052, 0.1)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rear_sight")
+
+[node name="FrontSight" type="MeshInstance3D" parent="SwayPivot/AnimPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.048, -0.37)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_front_sight")
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -0.57)
+
+[node name="MuzzleFlashLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.62)
+visible = false
+light_color = Color(1, 0.72, 0.3, 1)
+light_energy = 4.5
+omni_range = 6.0
+
+[node name="WeaponAudioManager" type="Node3D" parent="." node_paths=PackedStringArray("bass_thump_player", "core_shot_player", "mech_action_player", "reverb_tail_player", "casing_drop_player")]
+script = ExtResource("3_audio_manager")
+bass_thump_player = NodePath("BassThumpPlayer")
+core_shot_player = NodePath("CoreShotPlayer")
+mech_action_player = NodePath("MechActionPlayer")
+reverb_tail_player = NodePath("ReverbTailPlayer")
+casing_drop_player = NodePath("CasingDropPlayer")
+
+[node name="BassThumpPlayer" type="AudioStreamPlayer3D" parent="WeaponAudioManager"]
+max_distance = 45.0
+
+[node name="CoreShotPlayer" type="AudioStreamPlayer3D" parent="WeaponAudioManager"]
+max_distance = 55.0
+
+[node name="MechActionPlayer" type="AudioStreamPlayer3D" parent="WeaponAudioManager"]
+volume_db = -3.0
+max_distance = 20.0
+
+[node name="ReverbTailPlayer" type="AudioStreamPlayer3D" parent="WeaponAudioManager"]
+volume_db = -9.0
+max_distance = 80.0
+
+[node name="CasingDropPlayer" type="AudioStreamPlayer3D" parent="WeaponAudioManager"]
+volume_db = -6.0
+max_distance = 16.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_rifle")
+}

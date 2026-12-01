@@ -1,0 +1,73 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/destructible_prop.gd" id="1_destructible"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_barrel"]
+height = 1.2
+radius = 0.42
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_barrel"]
+albedo_color = Color(0.75, 0.14, 0.1, 1)
+metallic = 0.35
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
+material = SubResource("StandardMaterial3D_barrel")
+top_radius = 0.42
+bottom_radius = 0.42
+height = 1.2
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stripe"]
+albedo_color = Color(0.95, 0.78, 0.12, 1)
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stripe"]
+material = SubResource("StandardMaterial3D_stripe")
+top_radius = 0.426
+bottom_radius = 0.426
+height = 0.18
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_charred"]
+albedo_color = Color(0.12, 0.12, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_charred"]
+material = SubResource("StandardMaterial3D_charred")
+top_radius = 0.4
+bottom_radius = 0.44
+height = 0.14
+radial_segments = 12
+
+[node name="ExplosiveBarrel" type="Node3D"]
+script = ExtResource("1_destructible")
+max_hp = 55.0
+intact_node_path = NodePath("IntactBody")
+destroyed_node_path = NodePath("DestroyedRemains")
+debris_count = 8
+explosive_on_destroy = true
+debris_color = Color(0.75, 0.16, 0.12, 1)
+
+[node name="IntactBody" type="StaticBody3D" parent="."]
+collision_layer = 5
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IntactBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("CylinderShape3D_barrel")
+
+[node name="BarrelMesh" type="MeshInstance3D" parent="IntactBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("CylinderMesh_barrel")
+
+[node name="StripeMesh" type="MeshInstance3D" parent="IntactBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+mesh = SubResource("CylinderMesh_stripe")
+
+[node name="DestroyedRemains" type="Node3D" parent="."]
+visible = false
+
+[node name="CharredBase" type="MeshInstance3D" parent="DestroyedRemains"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("CylinderMesh_charred")
