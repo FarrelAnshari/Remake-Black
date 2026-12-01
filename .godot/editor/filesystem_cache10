@@ -80,9 +80,9 @@ dead_ragdoll.tscn::PackedScene::-1::1796101147::0::1::::<><><>0<>0<><>::res://sc
 tactical_enemy.tscn::PackedScene::-1::1796101151::0::1::::<><><>0<>0<><>::res://scripts/enemies/enemy_ai_controller.gd<>res://scenes/effects/tracer_effect.tscn<>res://scenes/enemies/dead_ragdoll.tscn<>res://scripts/enemies/enemy_hitbox.gd<>res://assets/audio/shot_rifle_heavy.wav
 ::res://scenes/environment/::1796094162
 explosive_barrel.tscn::PackedScene::-1::1796094092::0::1::::<><><>0<>0<><>::res://scripts/environment/destructible_prop.gd
-test_arena.tscn::PackedScene::-1::1796101161::0::1::::<><><>0<>0<><>::res://scripts/combat/debris_pool.gd<>res://scenes/effects/explosion_effect.tscn<>res://scenes/player/player.tscn<>res://scenes/environment/explosive_barrel.tscn<>res://scripts/environment/destructible_prop.gd<>res://scripts/environment/arena_nav_baker.gd<>res://scenes/enemies/tactical_enemy.tscn
+test_arena.tscn::PackedScene::-1::1796102059::0::1::::<><><>0<>0<><>::res://scripts/combat/debris_pool.gd<>res://scenes/effects/explosion_effect.tscn<>res://scenes/player/player.tscn<>res://scenes/environment/explosive_barrel.tscn<>res://scripts/environment/destructible_prop.gd<>res://scripts/environment/arena_nav_baker.gd<>res://scenes/enemies/tactical_enemy.tscn<>res://scripts/environment/cinematic_environment.gd
 ::res://scenes/player/::1796094135
-player.tscn::PackedScene::-1::1796100992::0::1::::<><><>0<>0<><>::res://scripts/player/fps_controller.gd<>res://scripts/weapons/weapon_controller.gd<>res://resources/weapons/rifle_default.tres<>res://scenes/effects/tracer_effect.tscn<>res://scenes/weapons/rifle_viewmodel.tscn<>res://scripts/systems/hud_controller.gd<>res://scripts/weapons/weapon_arsenal.gd<>res://resources/weapons/pistol_enforcer.tres<>res://resources/weapons/smg_viper.tres<>res://resources/weapons/shotgun_breacher.tres<>res://resources/weapons/lmg_ravager.tres<>res://resources/weapons/marksman_ironclad.tres<>res://resources/weapons/launcher_hammer.tres<>res://resources/weapons/rifle_kaliber.tres<>res://resources/weapons/rifle_commando.tres<>res://resources/weapons/rifle_sentinel.tres<>res://resources/weapons/rifle_battle.tres<>res://resources/weapons/pistol_whisper.tres<>res://resources/weapons/revolver_judge.tres<>res://resources/weapons/smg_spectre.tres<>res://resources/weapons/smg_phantom.tres<>res://resources/weapons/shotgun_auto.tres<>res://resources/weapons/shotgun_double.tres<>res://resources/weapons/lmg_vulcan.tres<>res://resources/weapons/marksman_dmr.tres<>res://resources/weapons/launcher_titan.tres
+player.tscn::PackedScene::-1::1796101321::0::1::::<><><>0<>0<><>::res://scripts/player/fps_controller.gd<>res://scripts/weapons/weapon_controller.gd<>res://resources/weapons/rifle_default.tres<>res://scenes/effects/tracer_effect.tscn<>res://scenes/weapons/rifle_viewmodel.tscn<>res://scripts/systems/hud_controller.gd<>res://scripts/weapons/weapon_arsenal.gd<>res://resources/weapons/pistol_enforcer.tres<>res://resources/weapons/smg_viper.tres<>res://resources/weapons/shotgun_trench.tres<>res://resources/weapons/lmg_ravager.tres<>res://resources/weapons/marksman_ironclad.tres<>res://resources/weapons/launcher_hammer.tres<>res://resources/weapons/rifle_kaliber.tres<>res://resources/weapons/rifle_commando.tres<>res://resources/weapons/rifle_sentinel.tres<>res://resources/weapons/rifle_battle.tres<>res://resources/weapons/pistol_suppressed.tres<>res://resources/weapons/revolver_judge.tres<>res://resources/weapons/smg_spectre.tres<>res://resources/weapons/smg_phantom.tres<>res://resources/weapons/shotgun_auto.tres<>res://resources/weapons/shotgun_double.tres<>res://resources/weapons/lmg_vulcan.tres<>res://resources/weapons/marksman_dmr.tres<>res://resources/weapons/launcher_rpg.tres<>res://assets/audio/weapon_reload.wav<>res://assets/audio/bullet_impact.wav<>res://scripts/player/player_audio_controller.gd<>res://assets/audio/footstep_walk_1.wav<>res://assets/audio/footstep_walk_2.wav<>res://assets/audio/player_jump.wav<>res://assets/audio/player_land.wav<>res://scripts/player/player_vitals.gd<>res://scenes/effects/frag_grenade.tscn<>res://assets/audio/grenade_throw.wav<>res://assets/audio/medkit_heal.wav<>res://scripts/systems/tactical_minimap.gd<>res://resources/weapons/sniper_precision.tres<>res://scripts/systems/sniper_scope_overlay.gd
 ::res://scenes/weapons/::1796094121
 rifle_viewmodel.tscn::PackedScene::-1::1796100531::0::1::::<><><>0<>0<><>::res://scripts/weapons/weapon_viewmodel_rig.gd<>res://scripts/weapons/procedural_sway.gd<>res://scripts/weapons/weapon_audio_manager.gd<>res://assets/audio/gun_bass_thump.wav<>res://assets/audio/gun_core_shot.wav<>res://assets/audio/gun_mech_action.wav<>res://assets/audio/gun_reverb_tail.wav<>res://assets/audio/gun_casing_drop.wav<>res://assets/audio/weapon_swap.wav<>res://assets/audio/weapon_firemode_click.wav<>res://assets/audio/scope_zoom_click.wav
 ::res://scripts/::1796101034
@@ -93,13 +93,14 @@ explosion_system.gd::GDScript::8652201603857456562::1796094075::0::1::::Explosio
 frag_grenade.gd::GDScript::3426496197681523646::1796099508::0::1::::FragGrenade<>RigidBody3D<><>0<>0<><>::
 tracer_effect.gd::GDScript::1767187502924332138::1796096353::0::1::::TracerEffect<>Node3D<><>0<>0<><>::
 ::res://scripts/enemies/::1796101109
-enemy_ai_controller.gd::GDScript::6645018882983144391::1796101034::0::1::::EnemyAIController<>CharacterBody3D<><>0<>0<><>::
+enemy_ai_controller.gd::GDScript::6645018882983144391::1796101282::0::1::::EnemyAIController<>CharacterBody3D<><>0<>0<><>::
 enemy_hitbox.gd::GDScript::6239138533224643636::1796101036::0::1::::EnemyHitbox<>Area3D<><>0<>0<><>::
-::res://scripts/environment/::1796101109
+::res://scripts/environment/::1796101659
 arena_nav_baker.gd::GDScript::4258500251928964144::1796101039::0::1::::ArenaNavBaker<>NavigationRegion3D<><>0<>0<><>::
+cinematic_environment.gd::GDScript::3014306590505358506::1796102056::0::1::::CinematicEnvironment<>WorldEnvironment<><>0<>1<><>::
 destructible_prop.gd::GDScript::6713008468725595606::1796099581::0::1::::DestructibleProp<>Node3D<><>0<>0<><>::
 ::res://scripts/player/::1796099716
-fps_controller.gd::GDScript::7570075583777454853::1796100990::0::1::::FPSController<>CharacterBody3D<><>0<>0<><>::
+fps_controller.gd::GDScript::7570075583777454853::1796101622::0::1::::FPSController<>CharacterBody3D<><>0<>0<><>::
 player_audio_controller.gd::GDScript::2632033540834931200::1796098568::0::1::::PlayerAudioController<>Node3D<><>0<>0<><>::
 player_vitals.gd::GDScript::142007133424212263::1796099570::0::1::::PlayerVitals<>Node<><>0<>0<><>::
 ::res://scripts/systems/::1796100424
@@ -110,6 +111,6 @@ tactical_minimap.gd::GDScript::8974556039669863661::1796101152::0::1::::Tactical
 procedural_sway.gd::GDScript::3975446230900151633::1796098143::0::1::::ProceduralSway<>Node3D<><>0<>0<><>::
 weapon_arsenal.gd::GDScript::3634692384118186782::1796098143::0::1::::WeaponArsenal<>Node<><>0<>0<><>::
 weapon_audio_manager.gd::GDScript::5154050342220714403::1796100287::0::1::::WeaponAudioManager<>Node3D<><>0<>0<><>::
-weapon_controller.gd::GDScript::8568774899061555377::1796100987::0::1::::WeaponController<>Node3D<><>0<>0<><>::
+weapon_controller.gd::GDScript::8568774899061555377::1796101322::0::1::::WeaponController<>Node3D<><>0<>0<><>::
 weapon_data.gd::GDScript::5340174386082466990::1796100284::0::1::::WeaponData<>Resource<><>0<>0<><>::
 weapon_viewmodel_rig.gd::GDScript::6753941166241035704::1796100297::0::1::::WeaponViewmodelRig<>Node3D<><>0<>0<><>::

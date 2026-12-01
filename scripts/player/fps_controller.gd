@@ -23,8 +23,16 @@ extends CharacterBody3D
 @export var max_shake_distance: float = 28.0
 @export var recoil_recovery_speed: float = 10.0
 
+@export_group("ADS Depth of Field")
+@export var enable_ads_dof: bool = true
+@export var ads_dof_amount: float = 0.055
+@export var ads_dof_far_distance: float = 14.0
+@export var ads_dof_transition: float = 18.0
+@export var ads_dof_lerp_speed: float = 10.0
+
 var _head: Node3D = null
 var _camera: Camera3D = null
+var _camera_attributes: CameraAttributesPractical = null
 var _weapon: WeaponController = null
 var _explosion_system: ExplosionSystem = null
 
@@ -32,6 +40,7 @@ var _pitch_rad: float = 0.0
 var _recoil_pitch_rad: float = 0.0
 var _recoil_yaw_rad: float = 0.0
 var _recoil_kick_z: float = 0.0
+var _dof_blend: float = 0.0
 
 var _shake_strength: float = 0.0
 var _shake_decay_rate: float = 1.0
@@ -48,6 +57,7 @@ func _ready() -> void:
 
 	if is_instance_valid(_camera):
 		_camera.fov = default_fov
+		_setup_camera_dof()
 
 	if is_instance_valid(_weapon):
 		if not _weapon.recoil_requested.is_connected(_on_weapon_recoil):
@@ -169,6 +179,7 @@ func _update_camera_effects(delta: float) -> void:
 				weapon_ads_fov = _weapon.weapon_data.ads_fov
 		var target_fov: float = weapon_ads_fov if aiming else default_fov
 		_camera.fov = lerpf(_camera.fov, target_fov, clampf(fov_lerp_speed * delta, 0.0, 1.0))
+		_update_camera_dof(aiming, delta)
 
 		if _shake_strength > 0.001:
 			_camera.h_offset = _rng.randf_range(-1.0, 1.0) * _shake_strength
@@ -181,6 +192,38 @@ func _update_camera_effects(delta: float) -> void:
 			_camera.v_offset = 0.0
 			_camera.rotation.z = 0.0
 			_camera.position.z = _recoil_kick_z
+
+
+func _setup_camera_dof() -> void:
+	if not is_instance_valid(_camera):
+		return
+	if _camera.attributes is CameraAttributesPractical:
+		_camera_attributes = _camera.attributes as CameraAttributesPractical
+	elif _camera.attributes == null:
+		_camera_attributes = CameraAttributesPractical.new()
+		_camera.attributes = _camera_attributes
+	if _camera_attributes != null:
+		_camera_attributes.dof_blur_far_enabled = false
+		_camera_attributes.dof_blur_far_distance = ads_dof_far_distance
+		_camera_attributes.dof_blur_far_transition = ads_dof_transition
+		_camera_attributes.dof_blur_amount = 0.0
+
+
+func _update_camera_dof(aiming: bool, delta: float) -> void:
+	if _camera_attributes == null:
+		return
+	var is_scoped: bool = is_instance_valid(_weapon) and _weapon.is_scoped_in()
+	var want_dof: bool = enable_ads_dof and aiming and not is_scoped
+	var target_blend: float = 1.0 if want_dof else 0.0
+	_dof_blend = lerpf(_dof_blend, target_blend, clampf(ads_dof_lerp_speed * delta, 0.0, 1.0))
+	if _dof_blend > 0.002:
+		_camera_attributes.dof_blur_far_enabled = true
+		_camera_attributes.dof_blur_far_distance = ads_dof_far_distance
+		_camera_attributes.dof_blur_far_transition = ads_dof_transition
+		_camera_attributes.dof_blur_amount = ads_dof_amount * _dof_blend
+	else:
+		_camera_attributes.dof_blur_far_enabled = false
+		_camera_attributes.dof_blur_amount = 0.0
 
 
 func _on_weapon_recoil(pitch_deg: float, yaw_deg: float, kick_amount: float) -> void:

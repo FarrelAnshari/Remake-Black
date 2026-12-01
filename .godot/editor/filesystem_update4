@@ -30,3 +30,4 @@ res://scripts/weapons/weapon_audio_manager.gd
 res://scripts/player/fps_controller.gd
 res://scripts/enemies/enemy_ai_controller.gd
 res://scripts/systems/tactical_minimap.gd
+res://scripts/environment/cinematic_environment.gd

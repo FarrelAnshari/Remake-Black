@@ -85,3 +85,10 @@ cycle_scope_zoom={
 3d_physics/layer_4="Debris"
 3d_physics/layer_5="Enemy"
 3d_physics/layer_6="Hitbox"
+
+[rendering]
+
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/atlas_size=4096
+
