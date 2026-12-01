@@ -2,7 +2,8 @@ class_name WeaponArsenal
 extends Node
 
 ## Manages the player's multi-weapon loadout with per-slot ammo persistence,
-## instant switching (keys 1-7, mouse wheel, Q quick-switch), and fire-mode toggle (B).
+## dynamic category-grouped hotkeys (1-7 cycles within WeaponData.weapon_category),
+## scroll/bracket cycling, Q quick-switch, and B fire-mode toggle.
 
 signal arsenal_changed(slot_index: int, total_slots: int, weapon_data: WeaponData)
 
@@ -13,12 +14,14 @@ signal arsenal_changed(slot_index: int, total_slots: int, weapon_data: WeaponDat
 var current_slot: int = 0
 var _previous_slot: int = 0
 var _saved_ammo: Array[int] = []
+var _category_map: Dictionary = {}
 var _weapon_controller: WeaponController = null
 
 
 func _ready() -> void:
 	_resolve_controller()
 	_init_ammo_cache()
+	_rebuild_category_map()
 
 	if not weapons.is_empty():
 		var clamped_start: int = clampi(starting_slot, 0, weapons.size() - 1)
@@ -36,10 +39,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not key_ev.pressed or key_ev.echo:
 			return
 		var keycode: Key = key_ev.physical_keycode
-		if keycode >= KEY_1 and keycode <= KEY_9:
-			var idx: int = int(keycode) - int(KEY_1)
-			if idx < weapons.size():
-				equip_slot(idx)
+		if keycode >= KEY_1 and keycode <= KEY_7:
+			var cat_num: int = int(keycode) - int(KEY_1) + 1
+			equip_category_key(cat_num)
+		elif keycode == KEY_BRACKETLEFT:
+			previous_weapon()
+		elif keycode == KEY_BRACKETRIGHT:
+			next_weapon()
 		elif keycode == KEY_Q:
 			quick_switch()
 		elif keycode == KEY_B:
@@ -52,6 +58,38 @@ func _unhandled_input(event: InputEvent) -> void:
 			previous_weapon()
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			next_weapon()
+
+
+func equip_category_key(cat_number: int) -> bool:
+	if weapons.is_empty():
+		return false
+	if _category_map.is_empty():
+		_rebuild_category_map()
+
+	if not _category_map.has(cat_number):
+		return false
+
+	var slot_list: Array = _category_map[cat_number] as Array
+	if slot_list.is_empty():
+		return false
+
+	var pos_in_cat: int = slot_list.find(current_slot)
+	if pos_in_cat >= 0:
+		var next_pos: int = (pos_in_cat + 1) % slot_list.size()
+		return equip_slot(int(slot_list[next_pos]))
+
+	return equip_slot(int(slot_list[0]))
+
+
+func get_slots_in_category(cat_number: int) -> Array[int]:
+	var result: Array[int] = []
+	if _category_map.is_empty():
+		_rebuild_category_map()
+	if _category_map.has(cat_number):
+		var raw_arr: Array = _category_map[cat_number] as Array
+		for idx_var: Variant in raw_arr:
+			result.append(int(idx_var))
+	return result
 
 
 func equip_slot(index: int) -> bool:
@@ -124,6 +162,19 @@ func _init_ammo_cache() -> void:
 			_saved_ammo.append(maxi(w.magazine_size, 0))
 		else:
 			_saved_ammo.append(0)
+
+
+func _rebuild_category_map() -> void:
+	_category_map.clear()
+	for i: int in range(weapons.size()):
+		var w: WeaponData = weapons[i]
+		if w == null:
+			continue
+		var cat: int = clampi(w.weapon_category, 1, 7)
+		if not _category_map.has(cat):
+			_category_map[cat] = []
+		var arr: Array = _category_map[cat] as Array
+		arr.append(i)
 
 
 func _resolve_controller() -> void:

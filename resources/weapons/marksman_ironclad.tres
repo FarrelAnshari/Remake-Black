@@ -1,28 +1,40 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_sniper_50cal.wav" id="2_fire_sound"]
 
 [resource]
 script = ExtResource("1_weapon_data")
 weapon_name = "SR-50 Ironclad"
-damage = 115.0
-fire_rate = 0.9
-magazine_size = 6
-reload_time = 2.3
-recoil_vertical = 3.6
+damage = 135.0
+fire_rate = 0.75
+magazine_size = 5
+reload_time = 2.4
+recoil_vertical = 3.8
 recoil_horizontal = 0.35
-camera_kick = 0.28
-spread_hip = 4.5
-spread_ads = 0.05
-tracer_speed = 360.0
-hit_impulse = 22.0
+camera_kick = 0.3
+spread_hip = 4.8
+spread_ads = 0.02
+tracer_speed = 380.0
+hit_impulse = 24.0
 automatic = false
-weapon_category = "MARKSMAN RIFLE"
-pellets_per_shot = 1
+weapon_category = 6
+category_label = "ANTI-MATERIEL SNIPER"
+pellet_count = 1
 burst_count = 1
 supports_fire_mode_toggle = false
+is_suppressed = false
+ai_noise_radius = 75.0
 ads_fov = 32.0
-explosive_impact = false
+has_scope = true
+scope_zoom_levels = PackedFloat32Array(2, 3, 6, 8)
+is_explosive_projectile = false
+projectile_explosion_radius = 0.0
+projectile_explosion_damage = 0.0
+projectile_explosion_impulse = 0.0
 visual_style = &"marksman"
 accent_color = Color(0.18, 0.2, 0.17, 1)
 tracer_color = Color(1, 0.96, 0.75, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 0.94
+bass_gain_db = 5.5

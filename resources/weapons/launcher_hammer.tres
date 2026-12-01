@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_grenade_launcher.wav" id="2_fire_sound"]
 
 [resource]
 script = ExtResource("1_weapon_data")
@@ -17,15 +18,19 @@ spread_ads = 0.5
 tracer_speed = 120.0
 hit_impulse = 18.0
 automatic = false
-weapon_category = "GRENADE LAUNCHER"
-pellets_per_shot = 1
+weapon_category = 7
+category_label = "GRENADE LAUNCHER"
+pellet_count = 1
 burst_count = 1
 supports_fire_mode_toggle = false
 ads_fov = 62.0
-explosive_impact = true
-explosion_radius = 7.0
-explosion_damage = 135.0
-explosion_impulse = 16.0
+is_explosive_projectile = true
+projectile_explosion_radius = 7.0
+projectile_explosion_damage = 135.0
+projectile_explosion_impulse = 16.0
 visual_style = &"launcher"
 accent_color = Color(0.28, 0.33, 0.22, 1)
 tracer_color = Color(1, 0.42, 0.15, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 1.0
+bass_gain_db = 1.5

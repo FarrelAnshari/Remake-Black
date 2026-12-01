@@ -1,6 +1,7 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/explosion_system.gd" id="1_explosion_system"]
+[ext_resource type="AudioStream" path="res://assets/audio/explosion_heavy.wav" id="2_explosion_audio"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fireball"]
 emission_shape = 1
@@ -115,4 +116,8 @@ light_energy = 0.0
 omni_range = 16.0
 
 [node name="ExplosionAudio" type="AudioStreamPlayer3D" parent="."]
-max_distance = 60.0
+stream = ExtResource("2_explosion_audio")
+volume_db = 3.0
+unit_size = 18.0
+max_distance = 85.0
+max_polyphony = 6

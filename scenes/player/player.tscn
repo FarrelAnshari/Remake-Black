@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/fps_controller.gd" id="1_fps_controller"]
 [ext_resource type="Script" path="res://scripts/weapons/weapon_controller.gd" id="2_weapon_controller"]
@@ -9,10 +9,44 @@
 [ext_resource type="Script" path="res://scripts/weapons/weapon_arsenal.gd" id="7_arsenal"]
 [ext_resource type="Resource" path="res://resources/weapons/pistol_enforcer.tres" id="8_pistol_data"]
 [ext_resource type="Resource" path="res://resources/weapons/smg_viper.tres" id="9_smg_data"]
-[ext_resource type="Resource" path="res://resources/weapons/shotgun_breacher.tres" id="10_shotgun_data"]
+[ext_resource type="Resource" path="res://resources/weapons/shotgun_trench.tres" id="10_shotgun_data"]
 [ext_resource type="Resource" path="res://resources/weapons/lmg_ravager.tres" id="11_lmg_data"]
 [ext_resource type="Resource" path="res://resources/weapons/marksman_ironclad.tres" id="12_marksman_data"]
 [ext_resource type="Resource" path="res://resources/weapons/launcher_hammer.tres" id="13_launcher_data"]
+[ext_resource type="Resource" path="res://resources/weapons/rifle_kaliber.tres" id="14_rifle_kaliber"]
+[ext_resource type="Resource" path="res://resources/weapons/rifle_commando.tres" id="15_rifle_commando"]
+[ext_resource type="Resource" path="res://resources/weapons/rifle_sentinel.tres" id="16_rifle_sentinel"]
+[ext_resource type="Resource" path="res://resources/weapons/rifle_battle.tres" id="17_rifle_battle"]
+[ext_resource type="Resource" path="res://resources/weapons/pistol_suppressed.tres" id="18_pistol_whisper"]
+[ext_resource type="Resource" path="res://resources/weapons/revolver_judge.tres" id="19_revolver_judge"]
+[ext_resource type="Resource" path="res://resources/weapons/smg_spectre.tres" id="20_smg_spectre"]
+[ext_resource type="Resource" path="res://resources/weapons/smg_phantom.tres" id="21_smg_phantom"]
+[ext_resource type="Resource" path="res://resources/weapons/shotgun_auto.tres" id="22_shotgun_auto"]
+[ext_resource type="Resource" path="res://resources/weapons/shotgun_double.tres" id="23_shotgun_double"]
+[ext_resource type="Resource" path="res://resources/weapons/lmg_vulcan.tres" id="24_lmg_vulcan"]
+[ext_resource type="Resource" path="res://resources/weapons/marksman_dmr.tres" id="25_marksman_dmr"]
+[ext_resource type="Resource" path="res://resources/weapons/launcher_rpg.tres" id="26_launcher_titan"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapon_reload.wav" id="27_reload_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/bullet_impact.wav" id="28_impact_audio"]
+[ext_resource type="Script" path="res://scripts/player/player_audio_controller.gd" id="29_player_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/footstep_walk_1.wav" id="30_step_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/footstep_walk_2.wav" id="31_step_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/player_jump.wav" id="32_jump_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/player_land.wav" id="33_land_audio"]
+[ext_resource type="Script" path="res://scripts/player/player_vitals.gd" id="34_player_vitals"]
+[ext_resource type="PackedScene" path="res://scenes/effects/frag_grenade.tscn" id="35_frag_grenade"]
+[ext_resource type="AudioStream" path="res://assets/audio/grenade_throw.wav" id="36_throw_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/medkit_heal.wav" id="37_heal_audio"]
+[ext_resource type="Script" path="res://scripts/systems/tactical_minimap.gd" id="38_minimap"]
+[ext_resource type="Resource" path="res://resources/weapons/sniper_precision.tres" id="39_sniper_precision"]
+[ext_resource type="Script" path="res://scripts/systems/sniper_scope_overlay.gd" id="40_scope_overlay"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_medkit_slot"]
+bg_color = Color(0.9, 0.95, 0.92, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.38
@@ -46,6 +80,7 @@ tracer_scene = ExtResource("4_tracer_scene")
 muzzle_flash_light_path = NodePath("RifleViewmodel/MuzzleFlashLight")
 fire_audio_path = NodePath("FireAudio")
 reload_audio_path = NodePath("ReloadAudio")
+impact_audio_stream = ExtResource("28_impact_audio")
 
 [node name="RifleViewmodel" parent="Head/Camera3D/WeaponController" instance=ExtResource("5_rifle_vm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.22, -0.44)
@@ -54,23 +89,101 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, -0.22, -0.44)
 max_distance = 35.0
 
 [node name="ReloadAudio" type="AudioStreamPlayer3D" parent="Head/Camera3D/WeaponController"]
+stream = ExtResource("27_reload_audio")
+volume_db = -1.0
 max_distance = 15.0
+max_polyphony = 2
+
+[node name="PlayerAudio" type="Node3D" parent="."]
+script = ExtResource("29_player_audio")
+footstep_streams = Array[AudioStream]([ExtResource("30_step_1"), ExtResource("31_step_2")])
+jump_stream = ExtResource("32_jump_audio")
+land_stream = ExtResource("33_land_audio")
+
+[node name="FootstepPlayer" type="AudioStreamPlayer3D" parent="PlayerAudio"]
+volume_db = -6.0
+max_distance = 22.0
+max_polyphony = 4
+
+[node name="JumpPlayer" type="AudioStreamPlayer3D" parent="PlayerAudio"]
+stream = ExtResource("32_jump_audio")
+volume_db = -5.0
+max_distance = 18.0
+
+[node name="LandPlayer" type="AudioStreamPlayer3D" parent="PlayerAudio"]
+stream = ExtResource("33_land_audio")
+volume_db = -4.0
+max_distance = 24.0
 
 [node name="WeaponArsenal" type="Node" parent="."]
 script = ExtResource("7_arsenal")
 weapon_controller_path = NodePath("../Head/Camera3D/WeaponController")
-weapons = Array[Resource("res://scripts/weapons/weapon_data.gd")]([ExtResource("3_rifle_data"), ExtResource("8_pistol_data"), ExtResource("9_smg_data"), ExtResource("10_shotgun_data"), ExtResource("11_lmg_data"), ExtResource("12_marksman_data"), ExtResource("13_launcher_data")])
+weapons = Array[Resource("res://scripts/weapons/weapon_data.gd")]([ExtResource("3_rifle_data"), ExtResource("14_rifle_kaliber"), ExtResource("15_rifle_commando"), ExtResource("16_rifle_sentinel"), ExtResource("17_rifle_battle"), ExtResource("8_pistol_data"), ExtResource("18_pistol_whisper"), ExtResource("19_revolver_judge"), ExtResource("9_smg_data"), ExtResource("20_smg_spectre"), ExtResource("21_smg_phantom"), ExtResource("10_shotgun_data"), ExtResource("22_shotgun_auto"), ExtResource("23_shotgun_double"), ExtResource("11_lmg_data"), ExtResource("24_lmg_vulcan"), ExtResource("12_marksman_data"), ExtResource("39_sniper_precision"), ExtResource("25_marksman_dmr"), ExtResource("13_launcher_data"), ExtResource("26_launcher_titan")])
+
+[node name="PlayerVitals" type="Node" parent="."]
+script = ExtResource("34_player_vitals")
+grenade_scene = ExtResource("35_frag_grenade")
+camera_path = NodePath("../Head/Camera3D")
+gear_audio_path = NodePath("GearAudio")
+throw_audio_stream = ExtResource("36_throw_audio")
+heal_audio_stream = ExtResource("37_heal_audio")
+
+[node name="GearAudio" type="AudioStreamPlayer3D" parent="PlayerVitals"]
+max_distance = 25.0
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")
 weapon_controller_path = NodePath("../Head/Camera3D/WeaponController")
 weapon_arsenal_path = NodePath("../WeaponArsenal")
+player_vitals_path = NodePath("../PlayerVitals")
 weapon_name_label_path = NodePath("AmmoPanel/VBox/WeaponNameLabel")
 weapon_info_label_path = NodePath("AmmoPanel/VBox/WeaponInfoLabel")
 ammo_label_path = NodePath("AmmoPanel/VBox/AmmoLabel")
+grenade_label_path = NodePath("AmmoPanel/VBox/GrenadeLabel")
+health_bar_path = NodePath("VitalsPanel/VBox/HealthBar")
+health_label_path = NodePath("VitalsPanel/VBox/HealthHeader/HealthLabel")
+medkit_slots_path = NodePath("VitalsPanel/VBox/MedkitRow/MedkitSlots")
+status_flash_path = NodePath("StatusFlash")
+scope_overlay_path = NodePath("SniperScopeOverlay")
 reload_bar_path = NodePath("ReloadBox/ReloadBar")
 reload_label_path = NodePath("ReloadBox/ReloadLabel")
 crosshair_root_path = NodePath("Crosshair")
+
+[node name="StatusFlash" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0, 0, 0)
+
+[node name="SniperScopeOverlay" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("40_scope_overlay")
+zoom_label_path = NodePath("ZoomReadout")
+
+[node name="ZoomReadout" type="Label" parent="HUD/SniperScopeOverlay"]
+modulate = Color(0.86, 0.94, 0.88, 0.92)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 24.0
+offset_right = 160.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 14
+text = "OPTIC  x2   |   [X] GANTI LENSA"
+horizontal_alignment = 1
 
 [node name="Crosshair" type="Control" parent="HUD"]
 layout_mode = 3
@@ -119,6 +232,131 @@ offset_bottom = 1.0
 mouse_filter = 2
 color = Color(0.95, 0.98, 1, 0.9)
 
+[node name="MiniMapPanel" type="PanelContainer" parent="HUD"]
+offset_left = 18.0
+offset_top = 16.0
+offset_right = 182.0
+offset_bottom = 198.0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/MiniMapPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RadarHeader" type="Label" parent="HUD/MiniMapPanel/VBox"]
+modulate = Color(0.65, 0.9, 0.78, 0.9)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "TACTICAL RADAR"
+horizontal_alignment = 1
+
+[node name="TacticalMinimap" type="Control" parent="HUD/MiniMapPanel/VBox"]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("38_minimap")
+player_body_path = NodePath("../../../..")
+
+[node name="VitalsPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -254.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = 108.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/VitalsPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HealthHeader" type="HBoxContainer" parent="HUD/VitalsPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HUD/VitalsPanel/VBox/HealthHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "HEALTH"
+
+[node name="HealthLabel" type="Label" parent="HUD/VitalsPanel/VBox/HealthHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "100 / 100"
+horizontal_alignment = 2
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/VitalsPanel/VBox"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="MedkitRow" type="HBoxContainer" parent="HUD/VitalsPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MedkitSlots" type="HBoxContainer" parent="HUD/VitalsPanel/VBox/MedkitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="Slot1" type="PanelContainer" parent="HUD/VitalsPanel/VBox/MedkitRow/MedkitSlots"]
+modulate = Color(0.38, 0.98, 0.56, 1)
+custom_minimum_size = Vector2(30, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_medkit_slot")
+
+[node name="Plus" type="Label" parent="HUD/VitalsPanel/VBox/MedkitRow/MedkitSlots/Slot1"]
+modulate = Color(0.08, 0.14, 0.1, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Slot2" type="PanelContainer" parent="HUD/VitalsPanel/VBox/MedkitRow/MedkitSlots"]
+modulate = Color(0.38, 0.98, 0.56, 1)
+custom_minimum_size = Vector2(30, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_medkit_slot")
+
+[node name="Plus" type="Label" parent="HUD/VitalsPanel/VBox/MedkitRow/MedkitSlots/Slot2"]
+modulate = Color(0.08, 0.14, 0.1, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Slot3" type="PanelContainer" parent="HUD/VitalsPanel/VBox/MedkitRow/MedkitSlots"]
+modulate = Color(0.38, 0.98, 0.56, 1)
+custom_minimum_size = Vector2(30, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_medkit_slot")
+
+[node name="Plus" type="Label" parent="HUD/VitalsPanel/VBox/MedkitRow/MedkitSlots/Slot3"]
+modulate = Color(0.08, 0.14, 0.1, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MedkitHint" type="Label" parent="HUD/VitalsPanel/VBox/MedkitRow"]
+modulate = Color(0.85, 0.92, 0.88, 0.9)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "[H] MEDKIT"
+vertical_alignment = 1
+
 [node name="AmmoPanel" type="PanelContainer" parent="HUD"]
 anchors_preset = 3
 anchor_left = 1.0
@@ -126,7 +364,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -280.0
-offset_top = -114.0
+offset_top = -134.0
 offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 0
@@ -141,7 +379,7 @@ mouse_filter = 2
 modulate = Color(0.82, 0.86, 0.92, 0.9)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "[1/7] ASSAULT RIFLE | AUTO"
+text = "[1/20] ASSAULT RIFLE | AUTO"
 horizontal_alignment = 2
 
 [node name="WeaponNameLabel" type="Label" parent="HUD/AmmoPanel/VBox"]
@@ -153,6 +391,13 @@ horizontal_alignment = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "30 / 30"
+horizontal_alignment = 2
+
+[node name="GrenadeLabel" type="Label" parent="HUD/AmmoPanel/VBox"]
+modulate = Color(0.95, 0.84, 0.45, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "[G] FRAG: 4 / 4"
 horizontal_alignment = 2
 
 [node name="ReloadBox" type="VBoxContainer" parent="HUD"]
@@ -181,10 +426,15 @@ layout_mode = 2
 show_percentage = false
 
 [node name="ControlsHint" type="Label" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 18.0
-offset_top = 16.0
-offset_right = 560.0
-offset_bottom = 86.0
+offset_top = -84.0
+offset_right = 640.0
+offset_bottom = -16.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 13
 text = "WASD: Gerak | Shift: Sprint | Space: Lompat | Esc: Lepas Kursor
-LMB: Tembak | RMB: ADS | R: Reload
-1-7 / Scroll / Q: Ganti Senjata | B: Mode Tembak"
+LMB: Tembak | RMB: ADS / Scope | X: Zoom (x2/x3/x6/x8) | R: Reload | G: Granat | H: Medkit
+1-7: Kategori (tekan ulang = variasi) | Scroll / [ ] / Q: Ganti | B: Mode"

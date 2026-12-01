@@ -19,6 +19,7 @@ signal destroyed(prop: DestructibleProp, origin: Vector3)
 @export var explosion_damage: float = 120.0
 @export var explosion_impulse: float = 14.0
 @export var debris_color: Color = Color(0.55, 0.52, 0.48, 1.0)
+@export var break_audio_stream: AudioStream
 
 var current_hp: float = 100.0
 var is_destroyed: bool = false
@@ -31,6 +32,8 @@ var _explosion_system: ExplosionSystem = null
 
 func _ready() -> void:
 	current_hp = maxf(max_hp, 1.0)
+	if explosive_on_destroy:
+		add_to_group("explosive_prop")
 	_resolve_nodes()
 	if is_instance_valid(_destroyed_node):
 		_destroyed_node.visible = false
@@ -76,8 +79,36 @@ func _destroy(hit_pos: Vector3, hit_dir: Vector3) -> void:
 
 	destroyed.emit(self, origin)
 
-	if explosive_on_destroy:
+	if not explosive_on_destroy:
+		_play_break_sound(origin)
+	else:
 		_schedule_chain_explosion(origin)
+
+
+func _play_break_sound(origin: Vector3) -> void:
+	if break_audio_stream == null and ResourceLoader.exists("res://assets/audio/prop_break.wav"):
+		break_audio_stream = load("res://assets/audio/prop_break.wav") as AudioStream
+	if break_audio_stream == null:
+		return
+
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	var parent_node: Node = tree.current_scene
+	if parent_node == null:
+		parent_node = tree.root
+	if parent_node == null:
+		return
+
+	var sfx := AudioStreamPlayer3D.new()
+	sfx.stream = break_audio_stream
+	sfx.volume_db = 1.0
+	sfx.pitch_scale = randf_range(0.9, 1.12)
+	sfx.max_distance = 45.0
+	parent_node.add_child(sfx)
+	sfx.global_position = origin
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
 
 
 func _schedule_chain_explosion(origin: Vector3) -> void:

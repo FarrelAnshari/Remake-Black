@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_shotgun_auto.wav" id="2_fire_sound"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "AS-12 Shredder"
+damage = 16.0
+fire_rate = 3.6
+magazine_size = 12
+reload_time = 2.5
+recoil_vertical = 3.1
+recoil_horizontal = 1.1
+camera_kick = 0.25
+spread_hip = 7.2
+spread_ads = 5.0
+tracer_speed = 190.0
+hit_impulse = 5.5
+automatic = true
+weapon_category = 4
+category_label = "AUTO SHOTGUN"
+pellet_count = 6
+burst_count = 1
+supports_fire_mode_toggle = false
+is_suppressed = false
+ads_fov = 65.0
+is_explosive_projectile = false
+visual_style = &"auto_shotgun"
+accent_color = Color(0.22, 0.2, 0.19, 1)
+tracer_color = Color(1, 0.62, 0.22, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 1.06
+bass_gain_db = 3.0

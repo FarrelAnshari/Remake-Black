@@ -50,6 +50,9 @@ var _current_bob_rot: Vector3 = Vector3.ZERO
 var _current_breath_pos: Vector3 = Vector3.ZERO
 var _current_breath_rot: Vector3 = Vector3.ZERO
 
+var swap_offset_y: float = 0.0
+var swap_pitch_rad: float = 0.0
+
 var _bob_time: float = 0.0
 var _breath_time: float = 0.0
 
@@ -78,8 +81,8 @@ func _process(delta: float) -> void:
 	_update_sway(delta, ads_scale)
 	_update_bob_and_breathing(delta, ads_scale)
 
-	position = _base_position + _current_sway_pos + _current_bob_pos + _current_breath_pos
-	rotation = _base_rotation + _current_sway_rot + _current_bob_rot + _current_breath_rot
+	position = _base_position + _current_sway_pos + _current_bob_pos + _current_breath_pos + Vector3(0.0, swap_offset_y, 0.0)
+	rotation = _base_rotation + _current_sway_rot + _current_bob_rot + _current_breath_rot + Vector3(swap_pitch_rad, 0.0, 0.0)
 
 
 func _update_sway(delta: float, ads_scale: float) -> void:

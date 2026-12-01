@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_revolver.wav" id="2_fire_sound"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "M-44 Iron Judge"
+damage = 78.0
+fire_rate = 2.2
+magazine_size = 6
+reload_time = 2.0
+recoil_vertical = 3.4
+recoil_horizontal = 0.45
+camera_kick = 0.26
+spread_hip = 2.0
+spread_ads = 0.18
+tracer_speed = 280.0
+hit_impulse = 16.0
+automatic = false
+weapon_category = 2
+category_label = "MAGNUM REVOLVER"
+pellet_count = 1
+burst_count = 1
+supports_fire_mode_toggle = false
+is_suppressed = false
+ads_fov = 58.0
+is_explosive_projectile = false
+visual_style = &"revolver"
+accent_color = Color(0.42, 0.34, 0.22, 1)
+tracer_color = Color(1, 0.82, 0.32, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 0.96
+bass_gain_db = 3.5

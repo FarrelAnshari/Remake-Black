@@ -75,8 +75,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion: InputEventMouseMotion = event as InputEventMouseMotion
-		rotate_y(-motion.relative.x * mouse_sensitivity)
-		_pitch_rad = clampf(_pitch_rad - motion.relative.y * mouse_sensitivity, deg_to_rad(-85.0), deg_to_rad(85.0))
+		var sens_scale: float = 1.0
+		if is_instance_valid(_camera) and default_fov > 1.0:
+			sens_scale = clampf(_camera.fov / default_fov, 0.14, 1.0)
+		var eff_sens: float = mouse_sensitivity * sens_scale
+		rotate_y(-motion.relative.x * eff_sens)
+		_pitch_rad = clampf(_pitch_rad - motion.relative.y * eff_sens, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
 func _process(delta: float) -> void:
@@ -108,6 +112,19 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func apply_damage(amount: float, hit_pos: Vector3 = Vector3.ZERO, hit_dir: Vector3 = Vector3.ZERO) -> void:
+	take_damage(amount, hit_pos, hit_dir)
+
+
+func take_damage(amount: float, _hit_pos: Vector3 = Vector3.ZERO, _hit_dir: Vector3 = Vector3.ZERO) -> void:
+	if amount <= 0.0:
+		return
+	var vitals: PlayerVitals = get_node_or_null("PlayerVitals") as PlayerVitals
+	if is_instance_valid(vitals):
+		vitals.take_damage(minf(amount * 0.45, 65.0))
+	apply_screen_shake(0.18, 0.2)
+
+
 func apply_screen_shake(intensity: float, duration: float) -> void:
 	if intensity <= 0.0:
 		return
@@ -124,6 +141,8 @@ func _handle_weapon_input() -> void:
 		_weapon.set_aiming(Input.is_action_pressed("ads"))
 		if Input.is_action_just_pressed("reload"):
 			_weapon.start_reload()
+		if Input.is_action_just_pressed("cycle_scope_zoom"):
+			_weapon.cycle_scope_zoom()
 	else:
 		_weapon.set_trigger_held(false)
 		_weapon.set_aiming(false)
@@ -142,7 +161,10 @@ func _update_camera_effects(delta: float) -> void:
 		var aiming: bool = is_instance_valid(_weapon) and _weapon.is_aiming
 		var weapon_ads_fov: float = ads_fov
 		if aiming and _weapon.weapon_data != null:
-			weapon_ads_fov = _weapon.weapon_data.ads_fov
+			if _weapon.is_scoped_in():
+				weapon_ads_fov = _weapon.weapon_data.get_scope_fov(default_fov, _weapon.get_current_scope_zoom())
+			else:
+				weapon_ads_fov = _weapon.weapon_data.ads_fov
 		var target_fov: float = weapon_ads_fov if aiming else default_fov
 		_camera.fov = lerpf(_camera.fov, target_fov, clampf(fov_lerp_speed * delta, 0.0, 1.0))
 
@@ -216,7 +238,10 @@ func _ensure_input_actions() -> void:
 		"move_right": KEY_D,
 		"jump": KEY_SPACE,
 		"sprint": KEY_SHIFT,
-		"reload": KEY_R
+		"reload": KEY_R,
+		"throw_grenade": KEY_G,
+		"use_medkit": KEY_H,
+		"cycle_scope_zoom": KEY_X
 	}
 	for action_name: String in key_bindings.keys():
 		if not InputMap.has_action(action_name):

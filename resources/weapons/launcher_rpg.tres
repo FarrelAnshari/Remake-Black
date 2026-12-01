@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_rpg_launch.wav" id="2_fire_sound"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "RPG-7V Hammerhead"
+damage = 65.0
+fire_rate = 0.55
+magazine_size = 1
+reload_time = 3.1
+recoil_vertical = 6.2
+recoil_horizontal = 0.6
+camera_kick = 0.45
+spread_hip = 1.4
+spread_ads = 0.35
+tracer_speed = 95.0
+hit_impulse = 28.0
+automatic = false
+weapon_category = 7
+category_label = "ROCKET LAUNCHER"
+pellet_count = 1
+burst_count = 1
+supports_fire_mode_toggle = false
+is_suppressed = false
+ai_noise_radius = 85.0
+ads_fov = 60.0
+is_explosive_projectile = true
+projectile_explosion_radius = 10.0
+projectile_explosion_damage = 210.0
+projectile_explosion_impulse = 26.0
+visual_style = &"rocket"
+accent_color = Color(0.24, 0.3, 0.19, 1)
+tracer_color = Color(1, 0.35, 0.1, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 1.0
+bass_gain_db = -2.0

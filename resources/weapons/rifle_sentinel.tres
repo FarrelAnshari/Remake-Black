@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_rifle_556.wav" id="2_fire_sound"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "M-22 Sentinel"
+damage = 34.0
+fire_rate = 13.5
+magazine_size = 30
+reload_time = 1.55
+recoil_vertical = 1.1
+recoil_horizontal = 0.22
+camera_kick = 0.11
+spread_hip = 1.8
+spread_ads = 0.18
+tracer_speed = 270.0
+hit_impulse = 8.0
+automatic = false
+weapon_category = 1
+category_label = "BURST RIFLE"
+pellet_count = 1
+burst_count = 3
+supports_fire_mode_toggle = false
+is_suppressed = false
+ads_fov = 50.0
+is_explosive_projectile = false
+visual_style = &"rifle"
+accent_color = Color(0.24, 0.26, 0.22, 1)
+tracer_color = Color(1, 0.92, 0.55, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 1.06
+bass_gain_db = -0.5

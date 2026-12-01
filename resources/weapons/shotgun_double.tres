@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_shotgun_double.wav" id="2_fire_sound"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "DB-10 Devastator"
+damage = 22.0
+fire_rate = 2.4
+magazine_size = 2
+reload_time = 1.55
+recoil_vertical = 5.8
+recoil_horizontal = 1.2
+camera_kick = 0.4
+spread_hip = 8.5
+spread_ads = 5.8
+tracer_speed = 205.0
+hit_impulse = 9.0
+automatic = false
+weapon_category = 4
+category_label = "DOUBLE-BARREL"
+pellet_count = 12
+burst_count = 1
+supports_fire_mode_toggle = false
+is_suppressed = false
+ads_fov = 66.0
+is_explosive_projectile = false
+visual_style = &"double_barrel"
+accent_color = Color(0.36, 0.22, 0.13, 1)
+tracer_color = Color(1, 0.52, 0.18, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 0.88
+bass_gain_db = 6.0

@@ -8,9 +8,12 @@ signal ammo_changed(current_ammo: int, max_ammo: int)
 signal reloading_started(duration: float)
 signal reloading_finished()
 signal weapon_fired(weapon_data: WeaponData)
+signal weapon_fired_with_context(weapon_data: WeaponData, is_suppressed: bool)
 signal recoil_requested(pitch_deg: float, yaw_deg: float, kick_amount: float)
 signal weapon_equipped(weapon_data: WeaponData)
 signal fire_mode_changed(mode_label: String)
+signal scope_zoom_changed(zoom_multiplier: float, has_scope: bool)
+signal scope_state_changed(is_scoped: bool, zoom_multiplier: float)
 
 enum FireMode { AUTO, BURST, SEMI }
 
@@ -22,6 +25,8 @@ enum FireMode { AUTO, BURST, SEMI }
 @export var muzzle_flash_light_path: NodePath
 @export var fire_audio_path: NodePath
 @export var reload_audio_path: NodePath
+@export var explosion_system_path: NodePath
+@export var impact_audio_stream: AudioStream
 @export var max_range: float = 180.0
 @export_flags_3d_physics var hit_collision_mask: int = 0xFFFFFFFF
 
@@ -36,11 +41,13 @@ var is_reloading: bool = false
 var is_aiming: bool = false
 var is_trigger_held: bool = false
 var active_fire_mode: FireMode = FireMode.AUTO
+var scope_zoom_index: int = 0
 
 var _cooldown_remaining: float = 0.0
 var _burst_remaining: int = 0
 var _reload_token: int = 0
 var _flash_token: int = 0
+var _was_scoped: bool = false
 var _rng := RandomNumberGenerator.new()
 
 var _camera: Camera3D = null
@@ -49,6 +56,7 @@ var _viewmodel_root: Node3D = null
 var _muzzle_flash_light: OmniLight3D = null
 var _fire_audio: AudioStreamPlayer3D = null
 var _reload_audio: AudioStreamPlayer3D = null
+var _explosion_system: ExplosionSystem = null
 var _exclude_rids: Array[RID] = []
 
 var _vm_recoil_offset: Vector3 = Vector3.ZERO
@@ -73,6 +81,7 @@ func _ready() -> void:
 
 	weapon_equipped.emit.call_deferred(weapon_data)
 	fire_mode_changed.emit.call_deferred(get_fire_mode_label())
+	scope_zoom_changed.emit.call_deferred(get_current_scope_zoom(), weapon_data.has_scope)
 	ammo_changed.emit.call_deferred(current_ammo, weapon_data.magazine_size)
 
 
@@ -90,6 +99,7 @@ func _process(delta: float) -> void:
 				try_fire()
 
 	_update_viewmodel(delta)
+	_update_scope_state()
 
 
 func equip_weapon(new_data: WeaponData, saved_ammo: int = -1) -> void:
@@ -100,9 +110,15 @@ func equip_weapon(new_data: WeaponData, saved_ammo: int = -1) -> void:
 		cancel_reload()
 
 	weapon_data = new_data
-	active_fire_mode = FireMode.AUTO if weapon_data.automatic else FireMode.SEMI
+	if weapon_data.automatic:
+		active_fire_mode = FireMode.AUTO
+	elif weapon_data.burst_count > 1 and not weapon_data.supports_fire_mode_toggle:
+		active_fire_mode = FireMode.BURST
+	else:
+		active_fire_mode = FireMode.SEMI
 	_cooldown_remaining = 0.0
 	_burst_remaining = 0
+	scope_zoom_index = 0
 	is_trigger_held = false
 
 	if saved_ammo >= 0:
@@ -112,7 +128,40 @@ func equip_weapon(new_data: WeaponData, saved_ammo: int = -1) -> void:
 
 	weapon_equipped.emit(weapon_data)
 	fire_mode_changed.emit(get_fire_mode_label())
+	scope_zoom_changed.emit(get_current_scope_zoom(), weapon_data.has_scope)
+	_update_scope_state()
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size)
+
+
+func get_current_scope_zoom() -> float:
+	if weapon_data == null or not weapon_data.has_scope or weapon_data.scope_zoom_levels.is_empty():
+		return 1.0
+	var idx: int = clampi(scope_zoom_index, 0, weapon_data.scope_zoom_levels.size() - 1)
+	return weapon_data.scope_zoom_levels[idx]
+
+
+func is_scoped_in() -> bool:
+	return is_aiming and not is_reloading and weapon_data != null and weapon_data.has_scope
+
+
+func cycle_scope_zoom() -> float:
+	if weapon_data == null or not weapon_data.has_scope or weapon_data.scope_zoom_levels.is_empty():
+		return 1.0
+	scope_zoom_index = (scope_zoom_index + 1) % weapon_data.scope_zoom_levels.size()
+	var new_zoom: float = get_current_scope_zoom()
+	scope_zoom_changed.emit(new_zoom, true)
+	if is_scoped_in():
+		scope_state_changed.emit(true, new_zoom)
+	return new_zoom
+
+
+func _update_scope_state() -> void:
+	var scoped_now: bool = is_scoped_in()
+	if is_instance_valid(_viewmodel_root):
+		_viewmodel_root.visible = not scoped_now
+	if scoped_now != _was_scoped:
+		_was_scoped = scoped_now
+		scope_state_changed.emit(scoped_now, get_current_scope_zoom())
 
 
 func cycle_fire_mode() -> String:
@@ -159,7 +208,9 @@ func set_trigger_held(held: bool) -> void:
 
 
 func set_aiming(aiming: bool) -> void:
-	is_aiming = aiming
+	if is_aiming != aiming:
+		is_aiming = aiming
+		_update_scope_state()
 
 
 func try_fire() -> bool:
@@ -185,11 +236,13 @@ func start_reload() -> void:
 		return
 
 	is_reloading = true
+	_update_scope_state()
 	_reload_token += 1
 	var active_token: int = _reload_token
 	var duration: float = maxf(weapon_data.reload_time, 0.1)
 
 	if is_instance_valid(_reload_audio) and _reload_audio.stream != null:
+		_reload_audio.pitch_scale = clampf(1.55 / duration, 0.55, 1.45)
 		_reload_audio.play()
 
 	reloading_started.emit(duration)
@@ -206,6 +259,7 @@ func start_reload() -> void:
 		return
 
 	is_reloading = false
+	_update_scope_state()
 	current_ammo = weapon_data.magazine_size
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size)
 	reloading_finished.emit()
@@ -216,6 +270,7 @@ func cancel_reload() -> void:
 		return
 	_reload_token += 1
 	is_reloading = false
+	_update_scope_state()
 	if is_instance_valid(_reload_audio) and _reload_audio.playing:
 		_reload_audio.stop()
 	reloading_finished.emit()
@@ -239,10 +294,11 @@ func _execute_shot() -> void:
 		muzzle_pos = _muzzle_point.global_position
 
 	var spread_deg: float = weapon_data.spread_ads if is_aiming else weapon_data.spread_hip
-	var pellet_count: int = maxi(weapon_data.pellets_per_shot, 1)
+	var total_pellets: int = maxi(weapon_data.pellet_count, 1)
 	var world: World3D = get_world_3d()
+	var played_impact_sfx: bool = false
 
-	for pellet_idx: int in range(pellet_count):
+	for pellet_idx: int in range(total_pellets):
 		var shoot_dir: Vector3 = _apply_spread(-ray_basis.z, ray_basis, spread_deg)
 		var ray_end: Vector3 = ray_origin + shoot_dir * max_range
 		var hit_pos: Vector3 = ray_end
@@ -266,8 +322,12 @@ func _execute_shot() -> void:
 
 		_spawn_tracer(muzzle_pos, hit_pos)
 
-		if weapon_data.explosive_impact and did_hit:
-			_trigger_explosive_impact(hit_pos)
+		if did_hit:
+			if weapon_data.is_explosive_projectile:
+				_trigger_explosive_impact(hit_pos)
+			elif not played_impact_sfx:
+				played_impact_sfx = true
+				_play_impact_sound(hit_pos)
 
 	_trigger_muzzle_flash()
 	_apply_recoil()
@@ -277,24 +337,60 @@ func _execute_shot() -> void:
 		_fire_audio.play()
 
 	weapon_fired.emit(weapon_data)
+	weapon_fired_with_context.emit(weapon_data, weapon_data.is_suppressed)
 
 	if current_ammo <= 0:
 		_burst_remaining = 0
 		start_reload()
 
 
-func _trigger_explosive_impact(origin: Vector3) -> void:
-	var tree: SceneTree = get_tree()
-	if tree == null or weapon_data == null:
+func _play_impact_sound(origin: Vector3) -> void:
+	if impact_audio_stream == null:
+		if ResourceLoader.exists("res://assets/audio/bullet_impact.wav"):
+			impact_audio_stream = load("res://assets/audio/bullet_impact.wav") as AudioStream
+	if impact_audio_stream == null:
 		return
-	var exp_node: Node = tree.get_first_node_in_group("explosion_system")
-	if exp_node is ExplosionSystem:
-		(exp_node as ExplosionSystem).trigger_explosion(
-			origin,
-			weapon_data.explosion_radius,
-			weapon_data.explosion_damage,
-			weapon_data.explosion_impulse
-		)
+
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	var parent_node: Node = tree.current_scene
+	if parent_node == null:
+		parent_node = tree.root
+	if parent_node == null:
+		return
+
+	var sfx := AudioStreamPlayer3D.new()
+	sfx.stream = impact_audio_stream
+	sfx.volume_db = -2.0
+	sfx.pitch_scale = _rng.randf_range(0.88, 1.14)
+	sfx.max_distance = 35.0
+	parent_node.add_child(sfx)
+	sfx.global_position = origin
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
+
+
+func _trigger_explosive_impact(origin: Vector3) -> void:
+	if weapon_data == null:
+		return
+	var exp_sys: ExplosionSystem = _get_explosion_system()
+	if is_instance_valid(exp_sys):
+		var radius: float = weapon_data.projectile_explosion_radius if weapon_data.projectile_explosion_radius > 0.0 else -1.0
+		var dmg: float = weapon_data.projectile_explosion_damage if weapon_data.projectile_explosion_damage >= 0.0 else -1.0
+		var imp: float = weapon_data.projectile_explosion_impulse if weapon_data.projectile_explosion_impulse >= 0.0 else -1.0
+		exp_sys.trigger_explosion(origin, radius, dmg, imp)
+
+
+func _get_explosion_system() -> ExplosionSystem:
+	if is_instance_valid(_explosion_system):
+		return _explosion_system
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		var fallback: Node = tree.get_first_node_in_group("explosion_system")
+		if fallback is ExplosionSystem:
+			_explosion_system = fallback as ExplosionSystem
+	return _explosion_system
 
 
 func _handle_hit(collider: Object, hit_pos: Vector3, shoot_dir: Vector3) -> void:
@@ -357,6 +453,7 @@ func _trigger_muzzle_flash() -> void:
 
 	_flash_token += 1
 	var active_token: int = _flash_token
+	_muzzle_flash_light.light_energy = 0.7 if (weapon_data != null and weapon_data.is_suppressed) else 4.5
 	_muzzle_flash_light.visible = true
 
 	var tree: SceneTree = get_tree()
@@ -441,6 +538,11 @@ func _resolve_references() -> void:
 		var reload_node: Node = get_node_or_null(reload_audio_path)
 		if reload_node is AudioStreamPlayer3D:
 			_reload_audio = reload_node as AudioStreamPlayer3D
+
+	if not explosion_system_path.is_empty():
+		var exp_node: Node = get_node_or_null(explosion_system_path)
+		if exp_node is ExplosionSystem:
+			_explosion_system = exp_node as ExplosionSystem
 
 
 func _collect_owner_rids() -> void:

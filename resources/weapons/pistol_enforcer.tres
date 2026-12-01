@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_pistol.wav" id="2_fire_sound"]
 
 [resource]
 script = ExtResource("1_weapon_data")
@@ -17,12 +18,16 @@ spread_ads = 0.2
 tracer_speed = 220.0
 hit_impulse = 5.5
 automatic = false
-weapon_category = "TACTICAL PISTOL"
-pellets_per_shot = 1
-burst_count = 3
+weapon_category = 2
+category_label = "TACTICAL PISTOL"
+pellet_count = 1
+burst_count = 1
 supports_fire_mode_toggle = false
 ads_fov = 62.0
-explosive_impact = false
+is_explosive_projectile = false
 visual_style = &"pistol"
 accent_color = Color(0.26, 0.27, 0.3, 1)
 tracer_color = Color(1, 0.9, 0.55, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 1.02
+bass_gain_db = -4.0

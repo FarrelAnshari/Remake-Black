@@ -1,0 +1,68 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/frag_grenade.gd" id="1_frag_grenade"]
+[ext_resource type="AudioStream" path="res://assets/audio/grenade_bounce.wav" id="2_bounce_sfx"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_grenade"]
+friction = 0.65
+bounce = 0.42
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_grenade"]
+radius = 0.09
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.22, 0.29, 0.19, 1)
+metallic = 0.35
+roughness = 0.55
+
+[sub_resource type="SphereMesh" id="SphereMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.075
+height = 0.16
+radial_segments = 12
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cap"]
+albedo_color = Color(0.16, 0.17, 0.18, 1)
+metallic = 0.75
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+material = SubResource("StandardMaterial3D_cap")
+top_radius = 0.025
+bottom_radius = 0.03
+height = 0.045
+radial_segments = 10
+
+[node name="FragGrenade" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 5
+mass = 0.6
+physics_material_override = SubResource("PhysicsMaterial_grenade")
+continuous_cd = true
+script = ExtResource("1_frag_grenade")
+bounce_audio_stream = ExtResource("2_bounce_sfx")
+blink_light_path = NodePath("BlinkLight")
+bounce_audio_path = NodePath("BounceAudio")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_grenade")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_body")
+
+[node name="FuseCapMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+mesh = SubResource("CylinderMesh_cap")
+
+[node name="BlinkLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+light_color = Color(1, 0.18, 0.12, 1)
+light_energy = 1.6
+omni_range = 1.8
+
+[node name="BounceAudio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_bounce_sfx")
+volume_db = -2.0
+max_distance = 30.0
+max_polyphony = 3

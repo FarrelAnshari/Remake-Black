@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_lmg.wav" id="2_fire_sound"]
 
 [resource]
 script = ExtResource("1_weapon_data")
@@ -17,12 +18,16 @@ spread_ads = 1.05
 tracer_speed = 260.0
 hit_impulse = 9.5
 automatic = true
-weapon_category = "HEAVY LMG"
-pellets_per_shot = 1
+weapon_category = 5
+category_label = "HEAVY LMG"
+pellet_count = 1
 burst_count = 3
 supports_fire_mode_toggle = false
 ads_fov = 58.0
-explosive_impact = false
+is_explosive_projectile = false
 visual_style = &"lmg"
 accent_color = Color(0.24, 0.28, 0.2, 1)
 tracer_color = Color(1, 0.78, 0.3, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 0.95
+bass_gain_db = 3.0

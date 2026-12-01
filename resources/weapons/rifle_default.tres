@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_rifle_556.wav" id="2_fire_sound"]
 
 [resource]
 script = ExtResource("1_weapon_data")
@@ -17,12 +18,16 @@ spread_ads = 0.35
 tracer_speed = 240.0
 hit_impulse = 7.5
 automatic = true
-weapon_category = "ASSAULT RIFLE"
-pellets_per_shot = 1
+weapon_category = 1
+category_label = "ASSAULT RIFLE"
+pellet_count = 1
 burst_count = 3
 supports_fire_mode_toggle = true
 ads_fov = 56.0
-explosive_impact = false
+is_explosive_projectile = false
 visual_style = &"rifle"
 accent_color = Color(0.22, 0.23, 0.25, 1)
 tracer_color = Color(1, 0.88, 0.4, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 1.0
+bass_gain_db = 0.0

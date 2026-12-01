@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_sniper_suppressed.wav" id="2_fire_sound"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "DMR-20 Ghost"
+damage = 72.0
+fire_rate = 3.6
+magazine_size = 10
+reload_time = 1.9
+recoil_vertical = 2.0
+recoil_horizontal = 0.22
+camera_kick = 0.16
+spread_hip = 3.2
+spread_ads = 0.05
+tracer_speed = 320.0
+hit_impulse = 14.0
+automatic = false
+weapon_category = 6
+category_label = "SUPPRESSED SNIPER"
+pellet_count = 1
+burst_count = 1
+supports_fire_mode_toggle = false
+is_suppressed = true
+ai_noise_radius = 30.0
+ads_fov = 38.0
+has_scope = true
+scope_zoom_levels = PackedFloat32Array(2, 3, 6, 8)
+is_explosive_projectile = false
+projectile_explosion_radius = 0.0
+projectile_explosion_damage = 0.0
+projectile_explosion_impulse = 0.0
+visual_style = &"marksman"
+accent_color = Color(0.16, 0.19, 0.17, 1)
+tracer_color = Color(0.9, 0.96, 1, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 0.96
+bass_gain_db = -18.0

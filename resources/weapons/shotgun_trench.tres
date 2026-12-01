@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_shotgun_pump.wav" id="2_fire_sound"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_name = "BR-12 Trench Shotgun"
+damage = 20.0
+fire_rate = 1.25
+magazine_size = 8
+reload_time = 2.2
+recoil_vertical = 4.4
+recoil_horizontal = 0.95
+camera_kick = 0.34
+spread_hip = 6.5
+spread_ads = 4.2
+tracer_speed = 200.0
+hit_impulse = 7.0
+automatic = false
+weapon_category = 4
+category_label = "COMBAT SHOTGUN"
+pellet_count = 8
+burst_count = 1
+supports_fire_mode_toggle = false
+is_suppressed = false
+ai_noise_radius = 45.0
+ads_fov = 64.0
+is_explosive_projectile = false
+projectile_explosion_radius = 0.0
+projectile_explosion_damage = 0.0
+projectile_explosion_impulse = 0.0
+visual_style = &"shotgun"
+accent_color = Color(0.32, 0.22, 0.16, 1)
+tracer_color = Color(1, 0.65, 0.25, 1)
+fire_sound = ExtResource("2_fire_sound")
+sound_pitch_base = 0.96
+bass_gain_db = 4.5
