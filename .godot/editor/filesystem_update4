@@ -28,3 +28,5 @@ res://scenes/weapons/rifle_viewmodel.tscn
 res://scripts/environment/destructible_prop.gd
 res://scripts/weapons/weapon_audio_manager.gd
 res://scripts/player/fps_controller.gd
+res://scripts/enemies/enemy_ai_controller.gd
+res://scripts/systems/tactical_minimap.gd

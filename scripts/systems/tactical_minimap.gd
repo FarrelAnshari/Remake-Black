@@ -69,6 +69,15 @@ func _draw() -> void:
 			var blip: Vector2 = _world_to_radar((node as Node3D).global_position, player_pos, yaw, radius)
 			draw_circle(center + blip, 4.0, Color(1.0, 0.72, 0.18, 1.0))
 
+		# Live tactical enemies (amber in IDLE/ALERT, bright crimson in ENGAGE)
+		for node: Node in tree.get_nodes_in_group("enemies"):
+			if not (node is EnemyAIController):
+				continue
+			var enemy: EnemyAIController = node as EnemyAIController
+			var blip: Vector2 = _world_to_radar(enemy.global_position, player_pos, yaw, radius)
+			var blip_color: Color = Color(1.0, 0.18, 0.22, 1.0) if enemy.current_state == EnemyAIController.AIState.ENGAGE else Color(1.0, 0.76, 0.2, 0.95)
+			draw_circle(center + blip, 3.8, blip_color)
+
 	# Player directional chevron at radar center (always pointing up)
 	var arrow_pts := PackedVector2Array([
 		center + Vector2(0.0, -7.0),

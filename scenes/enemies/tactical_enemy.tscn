@@ -1,0 +1,149 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_ai_controller.gd" id="1_enemy_ai"]
+[ext_resource type="PackedScene" path="res://scenes/effects/tracer_effect.tscn" id="2_tracer"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/dead_ragdoll.tscn" id="3_ragdoll"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_hitbox.gd" id="4_hitbox"]
+[ext_resource type="AudioStream" path="res://assets/audio/shot_rifle_heavy.wav" id="5_enemy_fire_sfx"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_move"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armor"]
+albedo_color = Color(0.2, 0.22, 0.26, 1)
+roughness = 0.72
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("StandardMaterial3D_armor")
+radius = 0.32
+height = 1.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vest"]
+albedo_color = Color(0.26, 0.29, 0.22, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_vest"]
+material = SubResource("StandardMaterial3D_vest")
+size = Vector3(0.56, 0.52, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_helmet"]
+albedo_color = Color(0.14, 0.15, 0.18, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_helmet"]
+material = SubResource("StandardMaterial3D_helmet")
+radius = 0.22
+height = 0.44
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.28, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("StandardMaterial3D_visor")
+size = Vector3(0.28, 0.09, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rifle"]
+albedo_color = Color(0.1, 0.11, 0.12, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_rifle"]
+material = SubResource("StandardMaterial3D_rifle")
+size = Vector3(0.08, 0.12, 0.65)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_head_hitbox"]
+radius = 0.25
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body_hitbox"]
+radius = 0.38
+height = 1.25
+
+[node name="TacticalEnemy" type="CharacterBody3D"]
+collision_layer = 16
+collision_mask = 21
+script = ExtResource("1_enemy_ai")
+tracer_scene = ExtResource("2_tracer")
+dead_ragdoll_scene = ExtResource("3_ragdoll")
+nav_agent_path = NodePath("NavigationAgent3D")
+vision_raycast_path = NodePath("VisionRayCast")
+mesh_pivot_path = NodePath("MeshPivot")
+muzzle_point_path = NodePath("MeshPivot/EnemyRifle/MuzzlePoint")
+muzzle_flash_path = NodePath("MeshPivot/EnemyRifle/MuzzleFlashLight")
+fire_audio_path = NodePath("EnemyFireAudio")
+
+[node name="MovementCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_move")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.85
+
+[node name="VisionRayCast" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
+target_position = Vector3(0, 0, -25)
+collision_mask = 7
+
+[node name="MeshPivot" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="MeshPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="ChestRigMesh" type="MeshInstance3D" parent="MeshPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("BoxMesh_vest")
+
+[node name="HeadMesh" type="MeshInstance3D" parent="MeshPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0)
+mesh = SubResource("SphereMesh_helmet")
+
+[node name="VisorMesh" type="MeshInstance3D" parent="MeshPivot/HeadMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.19)
+mesh = SubResource("BoxMesh_visor")
+
+[node name="EnemyRifle" type="MeshInstance3D" parent="MeshPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.12, -0.28)
+mesh = SubResource("BoxMesh_rifle")
+
+[node name="MuzzlePoint" type="Marker3D" parent="MeshPivot/EnemyRifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.36)
+
+[node name="MuzzleFlashLight" type="OmniLight3D" parent="MeshPivot/EnemyRifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.42)
+visible = false
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 3.2
+omni_range = 5.0
+
+[node name="HeadHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+ai_controller_path = NodePath("..")
+is_head = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("SphereShape3D_head_hitbox")
+
+[node name="BodyHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+ai_controller_path = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BodyHitbox"]
+shape = SubResource("CapsuleShape3D_body_hitbox")
+
+[node name="EnemyFireAudio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("5_enemy_fire_sfx")
+volume_db = -1.0
+max_distance = 65.0
+max_polyphony = 4

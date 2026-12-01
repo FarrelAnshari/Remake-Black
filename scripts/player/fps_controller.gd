@@ -41,6 +41,7 @@ var _gravity: float = 9.8
 
 func _ready() -> void:
 	_rng.randomize()
+	add_to_group("player")
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 	_ensure_input_actions()
 	_resolve_nodes()
@@ -121,7 +122,8 @@ func take_damage(amount: float, _hit_pos: Vector3 = Vector3.ZERO, _hit_dir: Vect
 		return
 	var vitals: PlayerVitals = get_node_or_null("PlayerVitals") as PlayerVitals
 	if is_instance_valid(vitals):
-		vitals.take_damage(minf(amount * 0.45, 65.0))
+		var applied: float = amount if amount <= 25.0 else clampf(amount * 0.45, 25.0, 55.0)
+		vitals.take_damage(applied)
 	apply_screen_shake(0.18, 0.2)
 
 

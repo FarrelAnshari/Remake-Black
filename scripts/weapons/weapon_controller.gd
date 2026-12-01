@@ -28,7 +28,7 @@ enum FireMode { AUTO, BURST, SEMI }
 @export var explosion_system_path: NodePath
 @export var impact_audio_stream: AudioStream
 @export var max_range: float = 180.0
-@export_flags_3d_physics var hit_collision_mask: int = 0xFFFFFFFF
+@export_flags_3d_physics var hit_collision_mask: int = 0xFFFFFFEF
 
 @export_group("Viewmodel Handling")
 @export var hip_position: Vector3 = Vector3(0.24, -0.22, -0.44)
@@ -307,7 +307,7 @@ func _execute_shot() -> void:
 		if world != null and world.direct_space_state != null:
 			var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end, hit_collision_mask)
 			query.exclude = _exclude_rids
-			query.collide_with_areas = false
+			query.collide_with_areas = true
 			query.collide_with_bodies = true
 
 			var result: Dictionary = world.direct_space_state.intersect_ray(query)
